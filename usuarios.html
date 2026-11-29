@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Usuarios - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="usuarios.js?v=opid94"></script>
+    <!-- Script de diagnóstico (comenta si no necesitas) -->
+    <script type="module" src="diagnostico.js"></script>
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        /* Panel operadores (Firestore) — compacto */
+        .operadores-panel {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 8px 10px 10px;
+            margin: 8px 0 12px 0;
+        }
+
+        .usuarios-cabecera {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px 12px;
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #333;
+        }
+
+        .usuarios-cabecera h2 {
+            margin: 0 !important;
+            font-size: 1em !important;
+            color: #e8e8e8;
+        }
+
+        details.usuarios-hint {
+            font-size: 0.78em;
+            color: #9a9a9a;
+            margin: 0;
+            flex: 1 1 200px;
+            max-width: 100%;
+        }
+
+        details.usuarios-hint > summary {
+            cursor: pointer;
+            color: #7fd68a;
+            font-weight: 600;
+            list-style: none;
+        }
+
+        details.usuarios-hint > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.usuarios-hint[open] > summary {
+            margin-bottom: 4px;
+        }
+
+        .usuarios-auth-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin: 4px 0 8px;
+            padding: 8px 10px;
+            background: #1e2a1f;
+            border: 1px solid #2d5a32;
+            border-radius: 6px;
+            font-size: 0.82em;
+        }
+
+        .usuarios-auth-label {
+            color: #9ad4a0;
+            font-weight: 600;
+        }
+
+        .usuarios-auth-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .usuarios-auth-form input {
+            background: #2a2a2a;
+            color: #f0f0f0;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            border-radius: 5px;
+            min-width: 160px;
+            font-size: 1em;
+        }
+
+        .usuarios-auth-sesion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #usuarios-auth-email-display {
+            color: #c8e8cc;
+            word-break: break-all;
+        }
+
+        .usuarios-auth-ayuda {
+            margin: 0 0 8px;
+            font-size: 0.76em;
+            color: #8a8a8a;
+            line-height: 1.4;
+            max-width: 780px;
+        }
+
+        .usuarios-pestanas {
+            display: flex;
+            gap: 6px;
+            margin: 8px 0 4px;
+        }
+
+        .usuarios-pestanas button {
+            border: 1px solid #3a3a3a;
+            background: #141414;
+            color: #d8d8d8;
+            border-radius: 6px 6px 0 0;
+            padding: 7px 14px;
+            cursor: pointer;
+        }
+
+        .usuarios-pestanas button.is-on {
+            background: #1a1a1a;
+            border-bottom-color: #1a1a1a;
+            color: #fff;
+        }
+
+        .usuarios-vigencia {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            align-items: center;
+            margin: 0 0 8px;
+            padding: 8px 10px;
+            background: #161616;
+            border: 1px solid #333;
+            border-radius: 0 6px 6px 6px;
+        }
+
+        .usuarios-vigencia label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .usuarios-vigencia input,
+        .usuarios-vigencia select {
+            background: #0e0e0e;
+            color: #eee;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 4px 6px;
+        }
+
+        .usuarios-vigencia input {
+            width: 5.5rem;
+        }
+
+        .usuarios-vigencia button,
+        .usuarios-lista-opciones {
+            cursor: pointer;
+            background: #087c0e;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            padding: 6px 10px;
+        }
+
+        .usuarios-opciones {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            height: fit-content;
+            width: min(960px, calc(100vw - 28px));
+            max-height: min(90vh, 860px);
+            overflow: auto;
+            background: #121212;
+            color: #f2f2f2;
+            border: 1px solid #3a3a3a;
+            border-radius: 12px;
+            padding: 14px 16px 16px;
+        }
+
+        .usuarios-opciones::backdrop {
+            background: rgba(0, 0, 0, 0.62);
+        }
+
+        .usuarios-opciones-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .usuarios-opciones-head h3 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .usuarios-opciones-head button {
+            background: transparent;
+            color: #eee;
+            border: 0;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .usuarios-opciones-cuerpo {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+
+        .usuarios-opciones-ficha {
+            background: #0e0e0e;
+            border: 1px solid #2e2e2e;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .usuarios-opciones-ficha img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 8px;
+            background: #087c0e;
+        }
+
+        #usuarios-opciones-nombre {
+            margin: 0;
+            text-align: center;
+            font-weight: 650;
+        }
+
+        #usuarios-opciones-resumen {
+            margin: 2px 0 10px;
+            text-align: center;
+            color: #9a9a9a;
+            font-size: 0.78rem;
+        }
+
+        #usuarios-opciones-resumen.is-bloqueado {
+            color: #ffb4b4;
+        }
+
+        .usuarios-opciones label,
+        .usuarios-opciones-grid label {
+            display: grid;
+            gap: 4px;
+            margin: 0;
+            font-size: 0.78rem;
+            color: #c8c8c8;
+        }
+
+        .usuarios-opciones input,
+        .usuarios-opciones select,
+        .usuarios-opciones textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0e0e0e;
+            color: #eee;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 6px 8px;
+            font: inherit;
+        }
+
+        .usuarios-opciones fieldset {
+            border: 1px solid #333;
+            border-radius: 8px;
+            margin: 8px 0 0;
+            padding: 8px;
+        }
+
+        .usuarios-opciones legend {
+            padding: 0 6px;
+            color: #c8c8c8;
+        }
+
+        .usuarios-opciones-vigencia,
+        .usuarios-opciones-nuevo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .usuarios-opciones-vigencia input { width: 4.5rem; flex: 0 0 auto; }
+        .usuarios-opciones-vigencia select { width: auto; flex: 1; }
+
+        .usuarios-opciones-check {
+            display: flex !important;
+            align-items: center;
+            gap: 6px;
+            margin: 0 !important;
+            flex: 1 0 100%;
+        }
+
+        .usuarios-opciones-check input { width: auto; }
+
+        .usuarios-opciones-sec { margin: 0 0 12px; }
+
+        .usuarios-opciones-sec h4 {
+            margin: 0 0 8px;
+            color: #9dcc9f;
+            font-size: 0.82rem;
+        }
+
+        .usuarios-opciones-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 10px;
+        }
+
+        .usuarios-opciones-grid .es-ancho { grid-column: 1 / -1; }
+
+        .usuarios-opciones-acciones {
+            display: grid;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .usuarios-opciones-acciones button,
+        .usuarios-opciones-nuevo button,
+        #usuarios-opciones-general {
+            cursor: pointer;
+            background: #087c0e;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            padding: 7px 12px;
+        }
+
+        #usuarios-opciones-bloquear { background: #8a5a12; }
+        #usuarios-opciones-borrar { background: #8d1d1d; }
+
+        #usuarios-opciones-cancelar,
+        #usuarios-opciones-agregar {
+            background: #2a2a2a;
+            border: 1px solid #555;
+        }
+
+        #usuarios-opciones-estado {
+            min-height: 1.1em;
+            margin: 8px 0 0;
+            color: #b7cfc0;
+            font-size: 0.82rem;
+        }
+
+        .usuarios-lista-rol article.is-bloqueada { border-color: #8d1d1d; }
+
+        .usuarios-lista-rol article.is-espera {
+            border-color: #c9a227;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .usuarios-espera-acciones,
+        .usuarios-espera-programar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .usuarios-espera-acciones button,
+        .usuarios-espera-programar button {
+            cursor: pointer;
+            background: #087c0e;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            padding: 6px 10px;
+        }
+
+        .usuarios-espera-acciones .is-no { background: #8d1d1d; }
+        .usuarios-espera-acciones .is-cuando { background: #8a5a12; }
+
+        .usuarios-espera-programar input {
+            background: #0e0e0e;
+            color: #eee;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 5px 6px;
+        }
+
+        .usuarios-espera-programar[hidden] { display: none !important; }
+
+        #usuarios-opciones-general[hidden] { display: none !important; }
+
+        @media (max-width: 760px) {
+            .usuarios-opciones-cuerpo,
+            .usuarios-opciones-grid { grid-template-columns: 1fr; }
+        }
+
+        #usuarios-vigencia-estado {
+            margin: 0;
+            flex: 1 1 180px;
+            color: #b7cfc0;
+            font-size: 0.8rem;
+        }
+
+        .usuarios-lista-rol {
+            display: grid;
+            gap: 6px;
+            margin: 0 0 10px;
+        }
+
+        .usuarios-lista-rol[hidden] { display: none !important; }
+
+        .usuarios-lista-rol article {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #161616;
+            color: #f2f2f2;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .usuarios-lista-rol img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex: 0 0 auto;
+            background: #087c0e;
+        }
+
+        .usuarios-lista-datos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 14px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .usuarios-lista-datos strong {
+            flex: 1 0 100%;
+            font-weight: 600;
+        }
+
+        .usuarios-lista-datos span {
+            color: #b7b7b7;
+            font-size: 0.82rem;
+        }
+
+        .usuarios-lista-rol small {
+            flex: 0 0 auto;
+            max-width: 18rem;
+            text-align: right;
+            line-height: 1.25;
+            color: #b7b7b7;
+            font-size: 0.82rem;
+        }
+
+        .usuarios-lista-vacia {
+            margin: 0;
+            color: #9a9a9a;
+            font-size: 0.86rem;
+        }
+
+        .operadores-barra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            align-items: center;
+            margin: 6px 0 8px;
+            padding: 6px 8px;
+            background: #1a1a1a;
+            border-radius: 6px;
+            border: 1px solid #333;
+        }
+
+        .operadores-barra label {
+            font-size: 0.8em !important;
+            gap: 6px !important;
+        }
+
+        .operadores-barra select,
+        .operadores-barra input {
+            background: #2a2a2a;
+            color: #f0f0f0;
+            border: 1px solid #555;
+            padding: 5px 8px;
+            border-radius: 5px;
+            min-width: 180px;
+            font-size: 0.85em;
+        }
+
+        #usuarios-vista-lista,
+        #usuarios-filtro-abrir,
+        #usuarios-filtro-limpiar {
+            cursor: pointer;
+            background: #1e1e1e;
+            color: #f2f2f2;
+            border: 1px solid #3d3d3d;
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+
+        #usuarios-vista-lista[aria-pressed="true"],
+        #usuarios-filtro-abrir[aria-expanded="true"] {
+            background: #087c0e;
+            border-color: #087c0e;
+            color: #fff;
+        }
+
+        .usuarios-filtro {
+            position: relative;
+        }
+
+        .usuarios-filtro-panel {
+            position: absolute;
+            z-index: 30;
+            top: calc(100% + 6px);
+            right: 0;
+            width: min(280px, 80vw);
+            display: grid;
+            gap: 8px;
+            padding: 10px;
+            background: #161616;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .usuarios-filtro-panel[hidden] { display: none !important; }
+
+        .usuarios-filtro-panel label {
+            display: grid;
+            gap: 4px;
+            font-size: 0.78rem;
+            color: #c8c8c8;
+        }
+
+        .usuarios-filtro-panel select {
+            min-width: 0;
+            width: 100%;
+        }
+
+        #usuarios-lista-general article { cursor: pointer; }
+
+        .usuarios-operario-label {
+            display: flex !important;
+            align-items: flex-start !important;
+            flex-wrap: wrap;
+            gap: 8px 10px !important;
+            max-width: 100%;
+        }
+
+        .usuarios-selector-sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .usuarios-operario-combo {
+            position: relative;
+            min-width: 200px;
+            max-width: min(460px, 100%);
+        }
+
+        .usuarios-operario-busqueda {
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .usuarios-operario-busqueda:focus {
+            outline: 2px solid #087c0e;
+            outline-offset: 1px;
+        }
+
+        .usuarios-operario-busqueda:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .usuarios-operario-sugerencias {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            margin: 0;
+            padding: 4px 0;
+            list-style: none;
+            background: #1e1e1e;
+            border: 1px solid #555;
+            border-radius: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            z-index: 120;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .usuarios-operario-sugerencias li {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.82em;
+            color: #e8e8e8;
+            line-height: 1.35;
+        }
+
+        .usuarios-operario-sugerencias li:hover,
+        .usuarios-operario-sugerencias li[aria-selected="true"] {
+            background: #2d5a38;
+            color: #fff;
+        }
+
+        .usuarios-doc-nuevo-parking {
+            display: contents;
+        }
+
+        .usuarios-fila-licencia-id-doc {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 14px;
+            align-items: start;
+            margin-bottom: 2px;
+        }
+
+        /* Layout principal: barra lateral + edición */
+        .usuarios-layout {
+            display: grid;
+            grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+        }
+
+        .usuarios-layout[hidden],
+        .operadores-barra[hidden],
+        .usuarios-vigencia[hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 960px) {
+            .usuarios-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .usuarios-sidebar {
+                position: static;
+            }
+        }
+
+        .usuarios-sidebar {
+            position: sticky;
+            top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .usuarios-perfil-card {
+            background: #1b1b1b;
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .usuarios-perfil-card .avatar-img {
+            width: 152px;
+            height: 152px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        .usuarios-foto-trigger {
+            padding: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            line-height: 0;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .usuarios-foto-trigger:hover .avatar-img,
+        .usuarios-foto-trigger:focus-visible .avatar-img {
+            box-shadow: 0 0 0 3px rgba(8, 124, 14, 0.65);
+        }
+
+        .usuarios-foto-trigger:focus-visible {
+            outline: none;
+        }
+
+        .usuarios-perfil-identidad {
+            width: 100%;
+            max-width: 280px;
+            margin-top: 4px;
+        }
+
+        .usuarios-perfil-nombre {
+            margin: 0;
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #f0f0f0;
+            line-height: 1.3;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .usuarios-perfil-id {
+            margin: 6px 0 0 0;
+            font-size: 0.82em;
+            font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
+            color: #9ec9e8;
+            letter-spacing: 0.02em;
+            word-break: break-all;
+        }
+
+        .usuarios-card-main {
+            background: #1b1b1b;
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .usuarios-card-main > h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95em;
+            color: #7fd68a;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            letter-spacing: 0.02em;
+        }
+
+        .kv-scroll {
+            max-height: min(38vh, 280px);
+            overflow: auto;
+            border-radius: 6px;
+            border: 1px solid #2a2a2a;
+            background: #141414;
+        }
+
+        .usuarios-resumen-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 0.85em;
+            color: #7fd68a;
+            border-bottom: 1px solid #333;
+            padding-bottom: 6px;
+        }
+
+        .usuarios-resumen-card {
+            background: #1b1b1b;
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .btns-operador {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .btn-op {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 6px 9px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.78em;
+            font-weight: 700;
+        }
+
+        .btn-op.secundario {
+            background-color: #2f2f2f;
+            border: 1px solid #555;
+            font-weight: 600;
+        }
+
+        .btn-op.peligro {
+            background-color: #8b1a1a;
+        }
+
+        .btn-op:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-seccion {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #333;
+        }
+
+        .form-seccion:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .form-seccion-titulo {
+            margin: 0 0 8px 0;
+            font-size: 0.72em;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #6abf73;
+        }
+
+        /* Pares en una fila: apellido | nombre; rol | estado; documento | contraseña; fechas */
+        .form-fila-apellido-nombre,
+        .form-fila-doc-pass,
+        .form-fila-rol-estado,
+        .form-fila-fechas-reg {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 14px;
+            align-items: start;
+            margin-bottom: 2px;
+        }
+
+        @media (max-width: 640px) {
+            .form-fila-apellido-nombre,
+            .form-fila-doc-pass,
+            .form-fila-rol-estado,
+            .form-fila-fechas-reg,
+            .usuarios-fila-licencia-id-doc {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Dos columnas: campos al lado del otro en pantallas normales */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 14px;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-campo label {
+            display: block;
+            font-size: 0.72em;
+            color: #a8a8a8;
+            margin-bottom: 2px;
+            font-weight: 700;
+        }
+
+        .form-campo input,
+        .form-campo select {
+            width: 100%;
+            background: #0f0f0f;
+            color: #e7e7e7;
+            border: 1px solid #444;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 0.82em;
+            outline: none;
+        }
+
+        .form-campo textarea:not(.json-editor) {
+            width: 100%;
+            background: #0f0f0f;
+            color: #e7e7e7;
+            border: 1px solid #444;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 0.78em;
+            outline: none;
+            min-height: 56px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .form-campo input:focus,
+        .form-campo select:focus {
+            border-color: #087c0e;
+            box-shadow: 0 0 0 2px rgba(8, 124, 14, 0.25);
+        }
+
+        .form-span-full {
+            grid-column: 1 / -1;
+        }
+
+        .json-editor {
+            width: 100%;
+            min-height: 140px;
+            resize: vertical;
+            background: #0f0f0f;
+            color: #e7e7e7;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 8px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 11px;
+            line-height: 1.3;
+            margin-top: 6px;
+        }
+
+        .estado-msg {
+            font-size: 0.78em;
+            color: #a0a0a0;
+            margin-top: 6px;
+            line-height: 1.35;
+        }
+
+        .error-box {
+            display: none;
+            background: #4a1515;
+            border: 1px solid #8a3030;
+            color: #ffcccc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .kv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76em;
+        }
+
+        .kv-table td {
+            border-bottom: 1px solid #2a2a2a;
+            padding: 3px 5px;
+            vertical-align: top;
+        }
+
+        .kv-key {
+            width: 34%;
+            color: #8e8e8e;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .kv-val {
+            width: 66%;
+            color: #e4e4e4;
+            word-break: break-word;
+        }
+
+        /* Estilos del panel de alertas: ver style.css */
+
+    </style>
+
+   
+</head>
+
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-usuarios.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>USUARIOS Y OPERADORES</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+
+<body>
+    <div class="contenedor-principal">
+        <section class="operadores-panel">
+            <div class="usuarios-cabecera">
+                <h2>Operarios</h2>
+                <details class="usuarios-hint">
+                    <summary>Ayuda rápida</summary>
+                    Colección Firestore <code>operators</code>. Elige operario escribiendo en el campo para filtrar por nombre, rol o ID.
+                    <strong>Nuevo:</strong> pulsa «Nuevo», escribe el ID del documento (ej. <code>Op001</code>), rellena los campos y «Crear operario». Eso crea el doc en Firestore; la cuenta de acceso (correo/clave) es aparte con «Registrar acceso» arriba.
+                    Borra todo el texto del buscador y haz clic fuera (o Esc con la lista abierta) para dejar sin operario seleccionado.
+                    Las actualizaciones de operarios existentes no añaden claves que no estén en el formulario de ese documento. Alertas: campana junto al botón de sesión arriba.
+                </details>
+            </div>
+
+            <div class="usuarios-pestanas" role="tablist">
+                <button type="button" id="usuarios-tab-operarios" class="is-on" role="tab" aria-selected="true">General</button>
+                <button type="button" id="usuarios-tab-usuarios" role="tab" aria-selected="false">Usuarios</button>
+            </div>
+            <div id="usuarios-vigencia" class="usuarios-vigencia" hidden>
+                <button type="button" id="usuarios-opciones-abrir">Opciones de usuario</button>
+                <p id="usuarios-vigencia-estado"></p>
+            </div>
+            <dialog id="usuarios-opciones" class="usuarios-opciones" aria-labelledby="usuarios-opciones-titulo">
+                <div class="usuarios-opciones-head">
+                    <h3 id="usuarios-opciones-titulo">Opciones de usuario</h3>
+                    <button type="button" id="usuarios-opciones-cerrar" aria-label="Cerrar">&times;</button>
+                </div>
+                <div class="usuarios-opciones-cuerpo">
+                    <aside class="usuarios-opciones-ficha">
+                        <img id="usuarios-opciones-foto" alt="" width="72" height="72" />
+                        <p id="usuarios-opciones-nombre">—</p>
+                        <p id="usuarios-opciones-resumen"></p>
+                        <label>Perfil
+                            <select id="usuarios-opciones-perfil"></select>
+                        </label>
+                        <label>Rol
+                            <select id="usuarios-opciones-rol"></select>
+                        </label>
+                        <fieldset>
+                            <legend>Vigencia</legend>
+                            <div class="usuarios-opciones-vigencia">
+                                <input id="usuarios-opciones-cantidad" type="number" min="1" step="1" value="24" />
+                                <select id="usuarios-opciones-unidad" aria-label="Unidad de vigencia">
+                                    <option value="minutos">Minutos</option>
+                                    <option value="horas" selected>Horas</option>
+                                    <option value="dias">Días</option>
+                                    <option value="meses">Meses</option>
+                                    <option value="anos">Años</option>
+                                </select>
+                                <label class="usuarios-opciones-check">
+                                    <input id="usuarios-opciones-aplicar-vig" type="checkbox" checked />
+                                    Aplicar al guardar
+                                </label>
+                            </div>
+                        </fieldset>
+                        <div class="usuarios-opciones-acciones">
+                            <button type="button" id="usuarios-opciones-guardar">Guardar</button>
+                            <button type="button" id="usuarios-opciones-bloquear">Bloquear</button>
+                            <button type="button" id="usuarios-opciones-borrar">Borrar usuario</button>
+                            <button type="button" id="usuarios-opciones-cancelar">Cerrar</button>
+                        </div>
+                    </aside>
+                    <div class="usuarios-opciones-datos">
+                        <div id="usuarios-opciones-campos" class="usuarios-opciones-campos"></div>
+                        <div class="usuarios-opciones-nuevo">
+                            <input id="usuarios-opciones-clave" type="text" placeholder="Campo nuevo" autocomplete="off" />
+                            <input id="usuarios-opciones-valor" type="text" placeholder="Valor" autocomplete="off" />
+                            <button type="button" id="usuarios-opciones-agregar">Agregar</button>
+                        </div>
+                        <p id="usuarios-opciones-estado"></p>
+                    </div>
+                </div>
+            </dialog>
+            <div id="usuarios-lista-rol" class="usuarios-lista-rol" hidden></div>
+
+            <div id="usuarios-error" class="error-box"></div>
+
+            <div class="operadores-barra">
+                <label class="usuarios-operario-label">
+                    <span style="padding-top:6px;">Operario</span>
+                    <span class="usuarios-operario-combo" id="usuarios-operario-combo">
+                        <input
+                            type="search"
+                            id="usuarios-operario-busqueda"
+                            class="usuarios-operario-busqueda"
+                            placeholder="Nombre, rol, tarjeta o ID…"
+                            autocomplete="off"
+                            spellcheck="false"
+                            disabled
+                            aria-label="Buscar operario por nombre o rol"
+                            aria-autocomplete="list"
+                            aria-controls="usuarios-operario-sugerencias"
+                            aria-expanded="false"
+                        />
+                        <ul id="usuarios-operario-sugerencias" class="usuarios-operario-sugerencias" role="listbox" hidden></ul>
+                    </span>
+                    <select id="usuarios-operario-select" class="usuarios-selector-sr-only" aria-hidden="true" tabindex="-1" aria-label="Operario seleccionado (sincronizado)" title="Selección sincronizada con la búsqueda"></select>
+                </label>
+                <button type="button" id="usuarios-vista-lista" aria-pressed="false">Listado</button>
+                <div class="usuarios-filtro">
+                    <button type="button" id="usuarios-filtro-abrir" aria-expanded="false" aria-controls="usuarios-filtro-panel">Filtro</button>
+                    <div id="usuarios-filtro-panel" class="usuarios-filtro-panel" hidden>
+                        <label>Rol
+                            <select id="usuarios-filtro-rol">
+                                <option value="">Todos los roles</option>
+                            </select>
+                        </label>
+                        <label>Estado
+                            <select id="usuarios-filtro-estado">
+                                <option value="">Todos</option>
+                                <option value="activo">Activos</option>
+                                <option value="bloqueado">Bloqueados</option>
+                                <option value="espera">En espera</option>
+                            </select>
+                        </label>
+                        <label>Tarjeta
+                            <select id="usuarios-filtro-tarjeta">
+                                <option value="">Todas</option>
+                                <option value="con">Con tarjeta</option>
+                                <option value="sin">Sin tarjeta</option>
+                            </select>
+                        </label>
+                        <label>Orden
+                            <select id="usuarios-filtro-orden">
+                                <option value="nombre">Nombre</option>
+                                <option value="rol">Rol</option>
+                                <option value="id">ID</option>
+                            </select>
+                        </label>
+                        <button type="button" id="usuarios-filtro-limpiar">Quitar filtros</button>
+                    </div>
+                </div>
+                <button type="button" id="usuarios-opciones-general" hidden>Opciones de usuario</button>
+            </div>
+
+            <div id="usuarios-lista-general" class="usuarios-lista-rol" hidden></div>
+
+            <div class="usuarios-layout">
+                <aside class="usuarios-sidebar" aria-label="Resumen del operario">
+                    <div class="usuarios-perfil-card">
+                        <input type="file" id="usuarios-foto-input" accept="image/*" hidden aria-hidden="true" />
+                        <button type="button" id="usuarios-foto-trigger" class="usuarios-foto-trigger" title="Elegir foto del operario" aria-label="Abrir selector de imagen para la foto del operario">
+                            <img id="usuarios-foto-preview" class="avatar-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Foto del operario" width="152" height="152" />
+                        </button>
+                        <div class="usuarios-perfil-identidad">
+                            <p id="usuarios-perfil-nombre" class="usuarios-perfil-nombre">—</p>
+                            <p id="usuarios-perfil-id" class="usuarios-perfil-id">—</p>
+                            <p id="usuarios-perfil-rol" class="usuarios-perfil-id">Sin rol</p>
+                            <p id="usuarios-perfil-tarjeta" class="usuarios-perfil-id">Sin tarjeta</p>
+                        </div>
+                    </div>
+                    <div class="usuarios-resumen-card">
+                        <h3>Resumen</h3>
+                        <div class="kv-scroll">
+                            <table class="kv-table">
+                                <tbody id="usuarios-kv"></tbody>
+                            </table>
+                        </div>
+                        <div class="estado-msg" id="usuarios-meta"></div>
+                    </div>
+                </aside>
+
+                <div class="usuarios-card-main">
+                    <h3>Edición por secciones</h3>
+                    <form id="usuarios-form" autocomplete="off">
+                        <div id="usuarios-doc-nuevo-parking" class="usuarios-doc-nuevo-parking">
+                            <div id="usuarios-fila-doc-nuevo" class="form-campo" hidden>
+                                <label for="usuarios-nuevo-doc-id">ID Firestore</label>
+                                <input
+                                    type="text"
+                                    id="usuarios-nuevo-doc-id"
+                                    maxlength="550"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    placeholder="OpPP789"
+                                    aria-label="ID del documento en operators"
+                                    data-tipo="string"
+                                />
+                            </div>
+                        </div>
+                        <div id="usuarios-form-dynamic"></div>
+                    </form>
+
+                    <div class="btns-operador">
+                        <button id="usuarios-btn-nuevo" class="btn-op secundario" type="button">Nuevo</button>
+                        <button id="usuarios-btn-guardar" class="btn-op" type="button">Guardar (reemplazar)</button>
+                        <button id="usuarios-btn-actualizar" class="btn-op secundario" type="button">Actualizar (merge)</button>
+                        <button id="usuarios-btn-eliminar" class="btn-op peligro" type="button">Eliminar</button>
+                        <button id="usuarios-btn-migrar-cloudinary" class="btn-op secundario" type="button" title="Sube a Cloudinary las fotos de todos los operarios y actualiza fotoUrl">Migrar fotos Cloudinary</button>
+                    </div>
+                    <div class="estado-msg" id="usuarios-estado"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alertas Firestore `alertas`; apertura desde botón campana del menú (nav-activa) -->
+        <div id="usuarios-alertas-dock" class="alertas-dock-solo-popup" aria-hidden="true">
+            <div id="usuarios-alertas-popover" class="alertas-popover" role="dialog" aria-label="Alertas en tiempo real" aria-hidden="true">
+                <div class="alertas-popover-head">
+                    <span>Alertas</span>
+                    <button type="button" id="usuarios-alertas-cerrar" class="alertas-cerrar" aria-label="Cerrar panel de alertas">&times;</button>
+                </div>
+                <div id="usuarios-alertas-clave-wrap" class="alertas-clave-wrap">
+                    <div class="alertas-clave-fila">
+                        <span class="alertas-clave-label">Restablecer acceso</span>
+                        <div id="usuarios-alertas-clave-preview" class="alertas-clave-preview" aria-live="polite" title="">—</div>
+                    </div>
+                    <p id="usuarios-alertas-clave-aviso" class="alertas-clave-aviso"></p>
+                    <div class="alertas-clave-acciones">
+                        <button type="button" id="usuarios-alertas-clave-aceptar" class="btn-clave-si">Sí, usar</button>
+                        <button type="button" id="usuarios-alertas-clave-rechazar" class="btn-clave-no">No</button>
+                        <button type="button" id="usuarios-alertas-clave-copiar" class="btn-clave-copiar" title="Copiar contraseña">📋</button>
+                    </div>
+                </div>
+                <div id="usuarios-alertas-lista" class="alertas-lista"></div>
+                <div class="estado-msg" id="usuarios-alertas-estado"></div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>NFC Tecnology - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="nfc.js?v=bloque7"></script>
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        .contenedor-principal {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 16px 12px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.88em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        .nfc-panel {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .nfc-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 0 0 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+        }
+
+        .nfc-panel h2 {
+            margin: 0;
+            color: #7fd68a;
+            font-size: 1.15em;
+        }
+
+        .nfc-estados {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nfc-intro {
+            font-size: 0.86em;
+            color: #aaa;
+            line-height: 1.45;
+            margin: 0 0 16px 0;
+        }
+
+        .nfc-field label {
+            display: block;
+            font-size: 0.82em;
+            color: #bbb;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .nfc-field select,
+        .nfc-field input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: #1a1a1a;
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #eee;
+            font-size: 1.05em;
+            letter-spacing: 0.04em;
+        }
+
+        #nfc-serial-leido {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        #nfc-serial-leido.nfc-input-lector-focus {
+            outline: 2px solid #2d8f3a;
+            border-color: #3d8f44;
+        }
+
+        .nfc-botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: center;
+        }
+
+        .nfc-botones .btn-sec {
+            background: #3a3a3a;
+            border-color: #666;
+        }
+
+        .nfc-form {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border: 1px solid #3d8f44;
+            border-radius: 12px;
+            background: #141414;
+        }
+
+        .nfc-form h3 {
+            margin: 0 0 12px;
+            color: #b6f5c0;
+            font-size: 1.05rem;
+        }
+
+        .nfc-perfil {
+            display: grid;
+            grid-template-columns: 148px 1fr;
+            gap: 14px;
+            margin-top: 14px;
+            align-items: start;
+        }
+
+        .nfc-perfil-foto {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nfc-perfil-foto img,
+        .nfc-form-foto img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #3d8f44;
+            background: #0d0d0d;
+        }
+
+        .nfc-bloques-h,
+        .nfc-form-bloques {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .nfc-bloque-vista,
+        .nfc-form-bloque {
+            border: 1px solid #2e5a34;
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: #101010;
+            min-width: 0;
+        }
+
+        .nfc-bloque-vista .nfc-datos-fila {
+            grid-template-columns: 96px 1fr;
+            gap: 6px;
+            padding: 5px 0;
+        }
+
+        .nfc-bloque-vista h4,
+        .nfc-form-bloque h4 {
+            margin: 0 0 8px;
+            color: #b6f5c0;
+            font-size: 0.92rem;
+        }
+
+        .nfc-form-layout {
+            display: grid;
+            grid-template-columns: 148px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .nfc-form-foto {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nfc-form-foto .btnmnini {
+            text-align: center;
+        }
+
+        .nfc-form-bloque label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 8px;
+            color: #cfcfcf;
+            font-size: 0.82rem;
+        }
+
+        .nfc-perfil-elegir {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 8px;
+            color: #cfcfcf;
+            font-size: 0.82rem;
+        }
+
+        .nfc-perfil-elegir select,
+        .nfc-form-bloque input,
+        .nfc-form-bloque select,
+        .nfc-roles select,
+        .nfc-roles input[type="search"] {
+            width: 100%;
+            padding: 8px 10px;
+            min-height: 44px;
+            background: #1a1a1a;
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .nfc-form-bloque input[readonly],
+        .nfc-form-bloque select:disabled {
+            opacity: 1;
+            color: #f2f2f2;
+            -webkit-text-fill-color: #f2f2f2;
+            background: #1a1a1a;
+            cursor: default;
+        }
+
+        .nfc-form a {
+            color: #9dff73;
+        }
+
+        .nfc-roles {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px solid #3d8f44;
+            border-radius: 12px;
+            background: #141414;
+        }
+
+        .nfc-roles h3 {
+            margin: 0 0 6px;
+            color: #b6f5c0;
+            font-size: 1.05rem;
+        }
+
+        .nfc-roles-ayuda,
+        #nfc-rol-aviso {
+            margin: 0 0 12px;
+            color: #bdbdbd;
+            font-size: 0.88rem;
+        }
+
+        .nfc-rol-tarjeta {
+            margin-bottom: 14px;
+            padding: 12px;
+            border: 1px solid #2e5a34;
+            border-radius: 10px;
+            background: #101010;
+        }
+
+        .nfc-rol-tarjeta p {
+            margin: 0 0 8px;
+            color: #e8e8e8;
+        }
+
+        .nfc-rol-diferencia {
+            color: #ffe2a0;
+        }
+
+        .nfc-rol-buscar-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+            color: #cfcfcf;
+            font-size: 0.82rem;
+        }
+
+        .nfc-rol-fila {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(150px, 0.7fr);
+            gap: 8px;
+            align-items: center;
+            padding: 10px 0;
+            border-top: 1px solid #2c2c2c;
+        }
+
+        .nfc-rol-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            grid-column: 1 / -1;
+        }
+
+        .nfc-rol-fila .btn-bloquear {
+            background: #8a3030;
+            border-color: #c45a5a;
+        }
+
+        .nfc-rol-fila.is-bloqueada strong {
+            color: #ffb4b4;
+        }
+
+        .nfc-rol-fila strong {
+            display: block;
+            color: #fff;
+            font-weight: 600;
+            line-height: 1.35;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        .nfc-rol-fila span {
+            color: #9ec9e8;
+            font-size: 0.86rem;
+            line-height: 1.35;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        @media (max-width: 700px) {
+            .nfc-rol-fila { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .nfc-perfil,
+            .nfc-form-layout,
+            .nfc-bloques-h,
+            .nfc-form-bloques {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        #nfc-serial-estado,
+        #nfc-estado {
+            margin: 4px 0 0 0;
+            font-size: 0.82em;
+            color: #9a9a9a;
+            min-height: 1.1em;
+        }
+
+        .nfc-ind {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            margin: 0;
+            padding: 0 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            cursor: default;
+        }
+
+        .nfc-luz {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex: 0 0 auto;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .nfc-ind strong {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: inherit;
+        }
+
+        .nfc-ind p {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .nfc-datos {
+            position: relative;
+            margin-top: 14px;
+            padding: 16px 18px 14px;
+            border-radius: 12px;
+            border: 1px solid #3d8f44;
+            background: #141414;
+        }
+
+        .nfc-datos-etiq {
+            margin: 0;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #9ec9e8;
+        }
+
+        #nfc-datos-numero {
+            margin: 10px 0 0;
+            min-height: 2.4rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            line-height: 1.35;
+            color: #fff;
+            word-break: break-all;
+        }
+
+        .nfc-guardar-tarjeta {
+            margin-top: 12px;
+        }
+
+        .nfc-guardar-tarjeta p {
+            margin: 0;
+            color: #d7d7d7;
+            font-size: 0.9rem;
+        }
+
+        .nfc-guardar-tarjeta p.is-registrada {
+            color: #ffd36a;
+        }
+
+        #nfc-btn-guardar-inventario:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .nfc-guardar-tarjeta a.btnmnini {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        #nfc-datos-codigo {
+            margin: 6px 0 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #b6f5c0;
+            word-break: break-all;
+        }
+
+        .nfc-datos dl {
+            margin: 12px 0 0;
+        }
+
+        .nfc-datos-fila {
+            display: grid;
+            grid-template-columns: 118px 1fr;
+            gap: 8px;
+            padding: 7px 0;
+            border-top: 1px solid #2c2c2c;
+        }
+
+        .nfc-datos-fila[hidden] {
+            display: none;
+        }
+
+        .nfc-datos dt {
+            margin: 0;
+            color: #9ec9e8;
+            font-size: 0.86rem;
+        }
+
+        .nfc-datos dd {
+            margin: 0;
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 600;
+            line-height: 1.35;
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        #nfc-datos-memoria {
+            margin-top: 12px;
+            color: #9ec9e8;
+        }
+
+        #nfc-datos-memoria summary,
+        #nfc-datos-tecnicos summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #nfc-datos-tecnicos {
+            margin-top: 12px;
+            color: #9ec9e8;
+        }
+
+        .nfc-tecnicos-opciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-top: 10px;
+        }
+
+        .nfc-tecnicos-opciones label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #d7d7d7;
+            font-size: 0.9rem;
+        }
+
+        .nfc-bloque {
+            margin: 4px 0 0;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: #e6e6e6;
+            word-break: break-all;
+        }
+
+        #nfc-datos-fecha {
+            margin: 12px 0 0;
+            font-size: 1rem;
+            color: #d7d7d7;
+        }
+
+        .nfc-captura-oculta {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nfc-ind.is-off {
+            background: linear-gradient(165deg, #ff5a5a 0%, #d41414 48%, #7a0808 100%);
+            border-color: rgba(255, 180, 180, 0.5);
+            color: #fff5f5;
+            box-shadow: 0 0 14px rgba(255, 40, 40, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .nfc-ind.is-wait {
+            background: linear-gradient(165deg, #ffe14a 0%, #e0a000 50%, #8a6200 100%);
+            border-color: rgba(255, 236, 160, 0.55);
+            color: #1a1400;
+            box-shadow: 0 0 14px rgba(255, 200, 40, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .nfc-ind.is-on {
+            background: linear-gradient(165deg, #1ad02a 0%, #0a9a14 45%, #06600a 100%);
+            border-color: rgba(180, 255, 190, 0.55);
+            color: #f2fff4;
+            box-shadow: 0 0 16px rgba(20, 220, 40, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .nfc-ind.is-on .nfc-luz,
+        .nfc-ind.is-off .nfc-luz {
+            background: #fff;
+            box-shadow: 0 0 8px #fff;
+        }
+
+        .nfc-opciones {
+            margin-top: 16px;
+            color: #9ec9e8;
+            font-size: 0.85em;
+        }
+
+        .nfc-opciones summary { cursor: pointer; font-weight: 600; }
+
+        .nfc-extra {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #444;
+        }
+
+        .nfc-extra summary {
+            cursor: pointer;
+            color: #9ec9e8;
+            font-size: 0.88em;
+            font-weight: 600;
+        }
+
+        .nfc-extra p {
+            font-size: 0.8em;
+            color: #888;
+            margin: 10px 0 0 0;
+            line-height: 1.4;
+        }
+
+        code {
+            color: #9ec9e8;
+        }
+    </style>
+
+   
+</head>
+
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-nfc.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>NFC TECHNOLOGY</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html" id="estadisticas" class="btnmnini">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html" id="nfc" class="btnmnini">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+
+<body>
+    <div class="contenedor-principal">
+        <section class="nfc-panel">
+            <div class="nfc-cabecera">
+                <h2>Lector de tarjetas</h2>
+                <div class="nfc-estados">
+                    <div id="nfc-ind-lector" class="nfc-ind is-off" title="Pulsa Conectar lector.">
+                        <span class="nfc-luz" aria-hidden="true"></span>
+                        <strong id="nfc-ind-lector-txt">Lector desconectado</strong>
+                        <p id="nfc-serial-estado">Pulsa Conectar lector.</p>
+                    </div>
+                    <div id="nfc-ind-tarjeta" class="nfc-ind is-wait" title="Esperando tarjeta">
+                        <span class="nfc-luz" aria-hidden="true"></span>
+                        <strong id="nfc-ind-tarjeta-txt">Esperando tarjeta</strong>
+                        <p id="nfc-ind-tarjeta-num" hidden></p>
+                    </div>
+                </div>
+            </div>
+            <div class="nfc-datos" id="nfc-datos">
+                <p class="nfc-datos-etiq">Datos de la tarjeta</p>
+                <p id="nfc-datos-numero">Sin lectura</p>
+                <div id="nfc-guardar-tarjeta" class="nfc-guardar-tarjeta" hidden>
+                    <p id="nfc-guardar-aviso">Puedes guardar esta tarjeta para verla después como usada o disponible.</p>
+                    <div class="nfc-botones">
+                        <button type="button" class="btnmnini" id="nfc-btn-guardar-inventario">Guardar tarjeta <span id="nfc-guardar-numero"></span></button>
+                        <a class="btnmnini btn-sec" href="tarjetas.html">Ver tarjetas</a>
+                    </div>
+                </div>
+                <p id="nfc-datos-codigo" hidden></p>
+                <details id="nfc-datos-tecnicos">
+                    <summary>Datos técnicos</summary>
+                    <div class="nfc-tecnicos-opciones">
+                        <label><input type="checkbox" data-tecnico="nfc-datos-tipo" /> Tipo</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-atqa" /> ATQA</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-sak" /> SAK</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-bcc" /> BCC</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-fabricante" /> Fabricante</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-atr" /> ATR</label>
+                        <label><input type="checkbox" data-tecnico="nfc-datos-lector" /> Lector</label>
+                    </div>
+                    <dl>
+                        <div class="nfc-datos-fila" hidden><dt>Tipo</dt><dd id="nfc-datos-tipo"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>ATQA</dt><dd id="nfc-datos-atqa"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>SAK</dt><dd id="nfc-datos-sak"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>BCC</dt><dd id="nfc-datos-bcc"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>Fabricante</dt><dd id="nfc-datos-fabricante"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>ATR</dt><dd id="nfc-datos-atr"></dd></div>
+                        <div class="nfc-datos-fila" hidden><dt>Lector</dt><dd id="nfc-datos-lector"></dd></div>
+                    </dl>
+                </details>
+                <div id="nfc-perfil" class="nfc-perfil" hidden>
+                    <div class="nfc-perfil-foto">
+                        <img id="nfc-perfil-img" alt="Foto del operario" />
+                    </div>
+                    <div id="nfc-datos-claro" class="nfc-bloques-h"></div>
+                </div>
+                <details id="nfc-datos-memoria" class="nfc-bloques" hidden>
+                    <summary>Bloques en claro</summary>
+                    <div id="nfc-datos-bloques"></div>
+                </details>
+                <p id="nfc-datos-fecha"></p>
+            </div>
+            <div class="nfc-botones">
+                <button type="button" class="btnmnini" id="nfc-btn-serial-solicitar-uid" disabled>Leer tarjeta</button>
+                <button type="button" class="btnmnini" id="nfc-btn-editar">Editar y guardar</button>
+                <button type="button" class="btnmnini btn-sec" id="nfc-btn-formatear">Formatear tarjeta</button>
+            </div>
+            <section class="nfc-roles" id="nfc-roles">
+                <h3>Roles</h3>
+                <p class="nfc-roles-ayuda">Busca al operario. Al vincular se pide confirmación y la tarjeta se reescribe con los datos de ese perfil. Al desvincular se borran todos los datos.</p>
+                <div id="nfc-rol-tarjeta" class="nfc-rol-tarjeta" hidden>
+                    <p>Tarjeta <strong id="nfc-rol-tarjeta-uid"></strong> · <span id="nfc-rol-tarjeta-nombre"></span></p>
+                    <p>Rol en la tarjeta: <strong id="nfc-rol-tarjeta-actual">Sin rol</strong></p>
+                    <p>Rol en el perfil: <strong id="nfc-rol-perfil-actual">—</strong></p>
+                    <p id="nfc-rol-diferencia" class="nfc-rol-diferencia" hidden>El rol de la tarjeta y el del perfil no coinciden.</p>
+                    <label class="nfc-rol-buscar-label">Nuevo rol
+                        <select id="nfc-rol-tarjeta-select"></select>
+                    </label>
+                    <div class="nfc-botones">
+                        <button type="button" class="btnmnini" id="nfc-rol-guardar-tarjeta">Guardar rol en la tarjeta</button>
+                        <button type="button" class="btnmnini btn-sec" id="nfc-rol-guardar-perfil">Guardar rol en el perfil</button>
+                    </div>
+                </div>
+                <label class="nfc-rol-buscar-label">Buscar operario
+                    <input id="nfc-rol-buscar" type="search" placeholder="Nombre, ID, rol o tarjeta" autocomplete="off" />
+                </label>
+                <p id="nfc-rol-aviso"></p>
+                <div id="nfc-rol-lista"></div>
+            </section>
+            <form id="nfc-form-operario" class="nfc-form" hidden>
+                <h3>Datos del operario</h3>
+                <label class="nfc-perfil-elegir">Perfil existente
+                    <select id="nfc-op-perfil">
+                        <option value="">— Seleccionar perfil —</option>
+                    </select>
+                </label>
+                <p class="nfc-roles-ayuda">Aquí solo eliges el perfil y lo guardas en la tarjeta. La escritura del perfil está en <a href="usuarios.html">Usuarios y Operadores</a>.</p>
+                <div class="nfc-form-layout">
+                    <div class="nfc-form-foto">
+                        <img id="nfc-op-foto-preview" alt="Foto del operario" />
+                    </div>
+                    <div class="nfc-form-bloques">
+                        <section class="nfc-form-bloque">
+                            <h4>Identidad</h4>
+                            <label>Nombre<input id="nfc-op-nombre" type="text" autocomplete="off" readonly /></label>
+                            <label>Apellido<input id="nfc-op-apellido" type="text" autocomplete="off" readonly /></label>
+                            <label>Cédula<input id="nfc-op-cedula" type="text" autocomplete="off" readonly /></label>
+                            <label>Correo<input id="nfc-op-email" type="text" autocomplete="off" readonly /></label>
+                            <label>Teléfono<input id="nfc-op-telefono" type="text" autocomplete="off" readonly /></label>
+                        </section>
+                        <section class="nfc-form-bloque">
+                            <h4>Lugar</h4>
+                            <label>Empresa<input id="nfc-op-empresa" type="text" autocomplete="off" readonly /></label>
+                            <label>Licencia<input id="nfc-op-licencia" type="text" autocomplete="off" readonly /></label>
+                            <label>Dirección<input id="nfc-op-direccion" type="text" autocomplete="off" readonly /></label>
+                            <label>Ciudad<input id="nfc-op-ciudad" type="text" autocomplete="off" readonly /></label>
+                            <label>Sede<input id="nfc-op-sede" type="text" autocomplete="off" readonly /></label>
+                            <label>Turno<input id="nfc-op-turno" type="text" autocomplete="off" readonly /></label>
+                        </section>
+                        <section class="nfc-form-bloque">
+                            <h4>Acceso</h4>
+                            <label>Rol
+                                <select id="nfc-op-rol" disabled>
+                                    <option value="">— Seleccionar rol —</option>
+                                </select>
+                            </label>
+                            <label>Estado
+                                <select id="nfc-op-estado" disabled>
+                                    <option value="activo">activo</option>
+                                    <option value="inactivo">inactivo</option>
+                                </select>
+                            </label>
+                            <label>ID operario<input id="nfc-op-documento" type="text" autocomplete="off" readonly /></label>
+                            <label>Contraseña<input id="nfc-op-clave" type="text" autocomplete="off" readonly /></label>
+                        </section>
+                    </div>
+                </div>
+                <div class="nfc-botones">
+                    <button type="submit" class="btnmnini" id="nfc-btn-guardar-tarjeta">Guardar en la tarjeta</button>
+                    <button type="button" class="btnmnini btn-sec" id="nfc-btn-cancelar-edicion">Cancelar</button>
+                </div>
+            </form>
+            <p id="nfc-estado"></p>
+            <p id="nfc-estado-detalle" hidden></p>
+            <p id="nfc-aviso-contexto" class="nfc-intro" hidden></p>
+
+            <input
+                type="text"
+                id="nfc-serial-leido"
+                class="nfc-captura-oculta"
+                autocomplete="off"
+                spellcheck="false"
+                inputmode="none"
+                aria-label="Número de la tarjeta"
+            />
+
+            <details class="nfc-opciones">
+                <summary>Opciones adicionales</summary>
+                <div class="nfc-botones">
+                    <button type="button" class="btnmnini" id="nfc-btn-serial-conectar">Conectar lector</button>
+                    <button type="button" class="btnmnini btn-sec" id="nfc-btn-serial-desconectar" disabled>Desconectar</button>
+                </div>
+                <div id="nfc-puertos-guardados" class="nfc-field" style="display: none; margin-top: 12px">
+                    <label>Volver a conectar</label>
+                    <div id="nfc-puertos-guardados-list" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px"></div>
+                </div>
+                <div class="nfc-field" style="margin-top: 10px">
+                    <label for="nfc-serial-baud">Velocidad</label>
+                    <select id="nfc-serial-baud" aria-label="Velocidad en baudios">
+                        <option value="9600" selected>9600</option>
+                        <option value="19200">19200</option>
+                        <option value="38400">38400</option>
+                        <option value="57600">57600</option>
+                        <option value="115200">115200</option>
+                    </select>
+                </div>
+                <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:#ccc;font-size:0.9em;">
+                    <input type="checkbox" id="nfc-com-ccid" checked />
+                    Formato CCID
+                </label>
+                <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:#ccc;font-size:0.9em;">
+                    <input type="checkbox" id="nfc-filtro-acs" />
+                    Solo puertos ACS
+                </label>
+                <div class="nfc-botones">
+                    <button type="button" class="btnmnini" id="nfc-btn-webusb-conectar">Conectar por USB</button>
+                    <button type="button" class="btnmnini" id="nfc-btn-webusb-leer" disabled>Leer por USB</button>
+                    <button type="button" class="btnmnini btn-sec" id="nfc-btn-webusb-desconectar" disabled>Soltar USB</button>
+                </div>
+                <p id="nfc-webusb-estado" hidden></p>
+                <pre id="nfc-com-diagnostico" hidden>—</pre>
+                <button type="button" id="nfc-btn-webnfc-iniciar" hidden>Móvil</button>
+                <button type="button" id="nfc-btn-webnfc-detener" hidden>Detener móvil</button>
+                <p id="nfc-webnfc-estado" hidden></p>
+                <button type="button" id="nfc-btn-captura-teclado" hidden>Teclado</button>
+                <button type="button" id="nfc-btn-detener-captura-teclado" hidden>Detener teclado</button>
+            </details>
+        </section>
+    </div>
+</body>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</html>

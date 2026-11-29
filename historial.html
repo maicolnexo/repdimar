@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Historial - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="historial.js?v=ops4"></script>
+    <!-- <script type="module" src="diagnostico.js"></script> -->
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        /* Vista consola (fondo negro, texto verde) */
+        .historial-ops {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #101810;
+            border-bottom: 1px solid #1e6b2e;
+        }
+
+        .historial-ops button {
+            background: #087c0e;
+            color: #fff;
+            border: 0;
+            border-radius: 6px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 650;
+        }
+
+        .historial-ops button.peligro {
+            background: #8d1d1d;
+        }
+
+        #historial-ops-estado {
+            margin: 0;
+            flex: 1 1 220px;
+            color: #b7d8c4;
+            font-size: 0.78rem;
+        }
+
+        .historial-consola-wrap {
+            background: #050505;
+            border: 1px solid #145214;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        #historial-consola-meta {
+            font-family: ui-monospace, Consolas, "Courier New", monospace;
+            font-size: 0.72rem;
+            color: #5dda5d;
+            padding: 8px 12px;
+            border-bottom: 1px solid #1a3d1a;
+            background: #080808;
+            margin: 0;
+        }
+
+        .historial-consola-scroll {
+            margin: 0;
+            padding: 0;
+            max-height: min(72vh, 920px);
+            overflow: auto;
+            background: #000000;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        table.historial-consola-tabla {
+            width: max(920px, 100%);
+            border-collapse: collapse;
+            font-family: ui-monospace, Consolas, "Courier New", monospace;
+            font-size: 0.76rem;
+            color: #00ff66;
+            line-height: 1.35;
+        }
+
+        table.historial-consola-tabla thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            text-align: left;
+            padding: 10px 10px;
+            background: #0d160d;
+            color: #7dff9a;
+            border-bottom: 2px solid #1e6b2e;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        table.historial-consola-tabla tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #142814;
+            vertical-align: top;
+        }
+
+        table.historial-consola-tabla tbody tr:nth-child(even) td {
+            background: rgba(20, 40, 20, 0.35);
+        }
+
+        table.historial-consola-tabla td.num,
+        table.historial-consola-tabla th.num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        table.historial-consola-tabla td.material-col {
+            max-width: 220px;
+            word-break: break-word;
+        }
+
+        table.historial-consola-tabla td.check-col {
+            width: 40px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.historial-consola-tabla th.check-col {
+            width: 40px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.historial-consola-tabla input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            accent-color: #00aa44;
+            cursor: pointer;
+        }
+
+        .historial-consola-acciones {
+            display: none;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #0a1a0a;
+            border-bottom: 1px solid #1e6b2e;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.8rem;
+            color: #7dff9a;
+        }
+
+        .historial-consola-acciones.visible {
+            display: flex;
+        }
+
+        .historial-consola-acciones button {
+            background: #087c0e;
+            color: #fff;
+            border: 1px solid #0a5010;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .historial-consola-acciones button.secondary {
+            background: #252525;
+            border-color: #444;
+            color: #ddd;
+            font-weight: 500;
+        }
+
+        .historial-consola-acciones button:hover {
+            filter: brightness(1.08);
+        }
+
+        #historial-consola-salida.vacio-msg {
+            padding: 16px;
+            font-family: ui-monospace, Consolas, monospace;
+            color: #00ff66;
+            font-size: 0.85rem;
+        }
+
+        @keyframes historial-fila-highlight {
+            0% {
+                outline: 1px solid #00ff88;
+                background: rgba(0, 220, 80, 0.22);
+                box-shadow: inset 0 0 24px rgba(0, 255, 102, 0.12);
+            }
+            100% {
+                outline: 1px solid transparent;
+                background: transparent;
+                box-shadow: none;
+            }
+        }
+
+        tr.historial-fila-nueva td {
+            animation: historial-fila-highlight 1.6s ease-out 1 forwards;
+        }
+    </style>
+
+   
+</head>
+
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-historial.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>HISTORIAL Y REGISTRO DE INGRESOS</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html" id="historial">Historial <br> Ingresos</a>
+    <a href="bodega.html">Bodega <br> Pesaje</a>
+    <a href="transporte.html">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+<body>
+    <div class="contenedor-principal">
+
+        <section style="margin-bottom: 12px;">
+            <h2 style="color: aliceblue; border-bottom: 2px solid #087c0e; padding-bottom: 5px; margin: 0 0 10px 0; font-size: 1.1em;">
+                Registros de ingresos
+            </h2>
+            <div class="historial-consola-wrap">
+                <div class="historial-ops">
+                    <button type="button" id="historial-purgar">Purgar</button>
+                    <button type="button" id="historial-reordenar">Reordenar</button>
+                    <button type="button" id="historial-ingresar">Ingresar</button>
+                    <button type="button" id="historial-eliminar" class="peligro">Eliminar</button>
+                    <p id="historial-ops-estado"></p>
+                </div>
+                <p id="historial-consola-meta">Cargando información…</p>
+                <div id="historial-consola-acciones" class="historial-consola-acciones" aria-hidden="true">
+                    <span id="historial-consola-acciones-msg">0 seleccionados</span>
+                    <button type="button" id="historial-descargar-csv">Descargar CSV</button>
+                    <button type="button" id="historial-limpiar-seleccion" class="secondary">Quitar selección</button>
+                </div>
+                <div id="historial-consola-salida" class="historial-consola-scroll" aria-live="polite">&gt; inicializando…</div>
+            </div>
+        </section>
+
+    </div>
+</body>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</html>

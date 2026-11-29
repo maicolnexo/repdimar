@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Recolección - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <!-- Scripts al final del body (módulos + DOM válido) -->
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        .tabla-totales-recoleccion tbody tr:hover {
+            background-color: #252525;
+        }
+
+        /* Dashboard gráficos — tarjetas + líneas 2D */
+        .rec-graficos-wrap {
+            margin-bottom: 18px;
+        }
+
+        .rec-graficos-wrap[hidden] {
+            display: none !important;
+        }
+
+        .rec-dash-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 900px) {
+            .rec-dash-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 600px) and (max-width: 899px) {
+            .rec-dash-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .rec-chart-card--wide {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .rec-chart-card {
+            background: linear-gradient(165deg, #1a2420 0%, #121812 55%, #0d100d 100%);
+            border: 1px solid #2d4a32;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow:
+                0 8px 28px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .rec-chart-card-head {
+            padding: 8px 12px;
+            border-bottom: 1px solid #243628;
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .rec-chart-card-head h3 {
+            margin: 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #c8f0cc;
+            letter-spacing: 0.03em;
+        }
+
+        .rec-chart-card-head p {
+            margin: 4px 0 0;
+            font-size: 0.65rem;
+            color: #7a9a82;
+            line-height: 1.3;
+        }
+
+        @keyframes rec-rayo-oscila {
+            0%,
+            100% {
+                transform: scaleY(1);
+                filter: brightness(1);
+            }
+            40% {
+                transform: scaleY(1.02);
+                filter: brightness(1.12);
+            }
+            55% {
+                transform: scaleY(0.985);
+                filter: brightness(0.95);
+            }
+        }
+
+        .rec-chart-canvas-wrap {
+            position: relative;
+            height: 220px;
+            padding: 6px 8px 10px;
+            animation: rec-rayo-oscila 2.8s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        .rec-dash-grid .rec-chart-card:nth-child(1) .rec-chart-canvas-wrap {
+            animation-delay: 0s;
+        }
+
+        .rec-dash-grid .rec-chart-card:nth-child(2) .rec-chart-canvas-wrap {
+            animation-delay: 0.4s;
+        }
+
+        .rec-dash-grid .rec-chart-card:nth-child(3) .rec-chart-canvas-wrap {
+            animation-delay: 0.8s;
+        }
+
+        .rec-chart-canvas-wrap canvas {
+            display: block;
+            max-width: 100%;
+        }
+    </style>
+
+   
+</head>
+
+<body>
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-recoleccion.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>RECOLECCIÓN Y CLASIFICACIÓN</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html">Bodega <br> Pesaje</a>
+    <a href="transporte.html">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+    <div class="contenedor-principal">
+
+        <div id="rec-graficos-wrap" class="rec-graficos-wrap" hidden>
+            <h2 style="color: aliceblue; border-bottom: 2px solid #087c0e; padding-bottom: 6px; margin: 0 0 10px 0; font-size: 1.05em;">
+                ⚡ Vista analítica
+            </h2>
+            <div class="rec-dash-grid">
+                <article class="rec-chart-card">
+                    <div class="rec-chart-card-head">
+                        <h3>Peso por material · ingresos</h3>
+                        <p>Serie 2D: peso (kg) por material en ingresos_material.</p>
+                    </div>
+                    <div class="rec-chart-canvas-wrap">
+                        <canvas id="rec-canvas-ingresos" aria-label="Gráfico ingresos"></canvas>
+                    </div>
+                </article>
+                <article class="rec-chart-card">
+                    <div class="rec-chart-card-head">
+                        <h3>ingresos_material vs bodega</h3>
+                        <p>Materiales distintos y registros en colección: comparación 2D entre ambas fuentes.</p>
+                    </div>
+                    <div class="rec-chart-canvas-wrap">
+                        <canvas id="rec-canvas-bodega" aria-label="Comparativa ingresos_material y bodega"></canvas>
+                    </div>
+                </article>
+                <article class="rec-chart-card rec-chart-card--wide">
+                    <div class="rec-chart-card-head">
+                        <h3>Perfil 2D · peso por fuente</h3>
+                        <p>Línea que conecta app (categorías) → ingresos → bodega (kg).</p>
+                    </div>
+                    <div class="rec-chart-canvas-wrap">
+                        <canvas id="rec-canvas-rayo" aria-label="Comparativo fuentes"></canvas>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- Totales por material recolectado (origen: ingresos_material) -->
+        <section style="margin-bottom: 15px;">
+            <h2 style="color: aliceblue; border-bottom: 2px solid #087c0e; padding-bottom: 5px; margin: 0 0 8px 0; font-size: 1.1em;">
+                ♻️ Totales de materiales recolectados
+            </h2>
+            <div id="totales-recoleccion">
+                <p style="text-align: center; color: #aaa; font-size: 0.85em;">Cargando datos...</p>
+            </div>
+        </section>
+
+    </div>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2026 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+<script type="module" src="recoleccion.js?v=peso2"></script>
+<script type="module" src="diagnostico.js"></script>
+</body>
+
+</html>

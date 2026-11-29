@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Estadísticas recaudos - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="estadisticas.js?v=peso1"></script>
+    <!-- Script de diagnóstico (comenta si no necesitas) -->
+    <script type="module" src="diagnostico.js"></script>
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        /* Panel estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .stats-card {
+            background: linear-gradient(145deg, #252525, #1a1a1a);
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            border-left: 4px solid #087c0e;
+        }
+
+        .stats-card.destacado {
+            border-left-color: #c9a227;
+        }
+
+        .stats-card h4 {
+            margin: 0 0 6px 0;
+            font-size: 0.75em;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 700;
+        }
+
+        .stats-card .valor {
+            font-size: 1.35em;
+            font-weight: 800;
+            color: #f5f5f5;
+            line-height: 1.15;
+        }
+
+        .stats-card .sub {
+            margin-top: 4px;
+            font-size: 0.78em;
+            color: #888;
+            line-height: 1.3;
+        }
+
+        .stats-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin: 12px 0;
+            padding: 10px;
+            background: #222;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+
+        .stats-toolbar label {
+            font-size: 0.82em;
+            color: #bbb;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stats-toolbar input {
+            background: #2a2a2a;
+            border: 1px solid #555;
+            color: #eee;
+            padding: 8px 10px;
+            border-radius: 6px;
+            min-width: 140px;
+        }
+
+        .stats-tabla-wrap {
+            overflow: auto;
+            max-height: 380px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .stats-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82em;
+        }
+
+        .stats-tabla th {
+            position: sticky;
+            top: 0;
+            background: #2d2d2d;
+            color: #cfe8d4;
+            padding: 8px 8px;
+            text-align: left;
+            border-bottom: 2px solid #087c0e;
+            white-space: nowrap;
+        }
+
+        .stats-tabla td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #333;
+            vertical-align: middle;
+        }
+
+        .stats-tabla tr:nth-child(even) td {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-tabla .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar-fill {
+            height: 8px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #087c0e, #3ecf5c);
+            min-width: 4px;
+            max-width: 100%;
+        }
+
+        .stats-nota {
+            font-size: 0.8em;
+            color: #999;
+            line-height: 1.45;
+            margin-top: 8px;
+        }
+
+        .stats-error {
+            display: none;
+            background: #4a1515;
+            border: 1px solid #8a3030;
+            color: #ffcccc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.88em;
+        }
+
+        .stats-seccion-titulo {
+            color: aliceblue;
+            border-bottom: 2px solid #087c0e;
+            padding-bottom: 6px;
+            margin: 18px 0 10px 0;
+            font-size: 1.05em;
+        }
+
+        .stats-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin: 12px 0 18px 0;
+        }
+
+        .stats-chart-card {
+            background: #1b1b1b;
+            border: 1px solid #3d3d3d;
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 280px;
+        }
+
+        .stats-chart-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95em;
+            color: #7fd68a;
+            font-weight: 700;
+        }
+
+        .stats-chart-card canvas {
+            max-height: 260px;
+        }
+
+        .stats-export-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 0 0 12px 0;
+        }
+
+        .stats-export-bar .btnmnini {
+            font-size: 0.8em;
+            padding: 6px 12px;
+        }
+
+        .stats-recaudos-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .stats-modulos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 8px 0 16px;
+        }
+
+        .stats-modulos[hidden],
+        #stats-principal[hidden] {
+            display: none;
+        }
+
+        .stats-modulo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            min-height: 150px;
+            padding: 18px 16px;
+            border-radius: 14px;
+            border: 1px solid #2f6a34;
+            background: #141414;
+            color: #f4fff6;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .stats-modulo strong {
+            color: #9dff73;
+            font-size: 1.25rem;
+        }
+
+        .stats-modulo span {
+            color: #cfcfcf;
+            font-size: 0.92rem;
+            line-height: 1.35;
+        }
+
+        .stats-modulo:hover {
+            border-color: #8dff63;
+        }
+
+        @media (max-width: 760px) {
+            .stats-modulos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stats-recaudos-head .stats-seccion-titulo {
+            flex: 1 1 220px;
+            margin-bottom: 0;
+        }
+
+        .stats-turnos-panel {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            background: #1b1b1b;
+        }
+
+        .stats-turnos-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.95em;
+            color: #7fd68a;
+        }
+
+        .stats-estado-activo {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            background: #087c0e;
+            color: #f4fff7;
+            font-size: 0.75em;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+    </style>
+
+   
+</head>
+
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-estadisticas.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>ESTADÍSTICAS RECAUDOS</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html" id="estadisticas" class="btnmnini">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+<body>
+    <div class="contenedor-principal">
+        <div id="stats-modulos" class="stats-modulos">
+            <button type="button" class="stats-modulo" id="stats-abrir-principal">
+                <strong>Principal</strong>
+                <span>Entra al recaudo, las gráficas y los informes que ya usas.</span>
+            </button>
+            <a class="stats-modulo" href="tarifas.html">
+                <strong>Tarifas</strong>
+                <span>Edita la compra y la venta de cada sede. El punto de pago cobra esa tarifa.</span>
+            </a>
+        </div>
+        <div id="stats-principal" hidden>
+        <p style="margin:0 0 12px;"><button type="button" class="btnmnini" id="stats-volver-modulos">Volver a módulos</button></p>
+        
+        <div id="stats-error" class="stats-error"></div>
+
+        <div class="stats-toolbar">
+            <label>
+                Costo referencia (COP / kg)
+                <input type="number" id="stats-costo-kg" min="0" step="1" value="0" title="Para estimar margen cuando no hay costo por material en Firestore" />
+            </label>
+            <label>
+                Top materiales (tabla rentabilidad)
+                <input type="number" id="stats-top-n" min="3" max="50" step="1" value="12" />
+            </label>
+            <button type="button" class="btnmnini" id="stats-btn-refrescar">Actualizar datos</button>
+        </div>
+
+        <div class="stats-export-bar">
+            <span style="font-size:0.85em;color:#aaa;">Exportar informe:</span>
+            <button type="button" class="btnmnini" id="stats-export-pdf">PDF</button>
+            <button type="button" class="btnmnini" id="stats-export-xlsx">Excel (.xlsx)</button>
+            <button type="button" class="btnmnini" id="stats-export-word">Word (.doc)</button>
+        </div>
+
+        <section>
+            <div class="stats-recaudos-head">
+                <h2 class="stats-seccion-titulo">Recaudos por punto de pago</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <a class="btnmnini" href="punto-pago.html">Punto de pago</a>
+                    <a class="btnmnini" href="recaudos.html">Abrir recaudos</a>
+                    <button type="button" class="btnmnini" id="stats-btn-turnos" aria-expanded="false" aria-controls="stats-turnos-panel">Ver turnos activos</button>
+                </div>
+            </div>
+            <p class="stats-nota">Suma del dinero registrado en cada punto de pago. El botón abre los turnos que siguen abiertos y el recaudo que llevan en este momento.</p>
+            <div id="stats-puntos-resumen" class="stats-grid">
+                <p style="grid-column: 1/-1; color: #aaa; font-size: 0.85em;">Cargando…</p>
+            </div>
+            <div id="stats-puntos-tabla" class="stats-tabla-wrap">
+                <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+            </div>
+            <div id="stats-turnos-panel" class="stats-turnos-panel" hidden>
+                <h3>Turnos activos y recaudo actual</h3>
+                <div id="stats-turnos-tabla" class="stats-tabla-wrap" style="max-height:320px;margin-top:0;"></div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="stats-seccion-titulo">Resumen general</h2>
+            <div id="stats-resumen-cards" class="stats-grid">
+                <p style="grid-column: 1/-1; color: #aaa; font-size: 0.85em;">Cargando…</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="stats-seccion-titulo">Gráficas</h2>
+            <div class="stats-charts-grid">
+                <div class="stats-chart-card">
+                    <h3>Bodega vs ingresos vs app vs transporte (kg, Top 8)</h3>
+                    <canvas id="stats-chart-comparativo" aria-label="Gráfico comparativo por kilogramos"></canvas>
+                </div>
+                <div class="stats-chart-card">
+                    <h3>Distribución recaudado (estimado)</h3>
+                    <canvas id="stats-chart-recaudo" aria-label="Gráfico recaudado por material"></canvas>
+                </div>
+                <div class="stats-chart-card">
+                    <h3>Margen estimado (Top materiales)</h3>
+                    <canvas id="stats-chart-margen" aria-label="Gráfico márgenes"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="stats-seccion-titulo">Comparativo: bodega vs ingresos vs app vs transporte</h2>
+            <p class="stats-nota">
+                <strong>Bodega</strong>: kg desde <code>bodega/…/registros</code>.
+                <strong>Ingresos</strong>: kg desde <code>ingresos_material</code> (y rutas equivalentes).
+                <strong>App</strong>: reporte móvil en <code>categorias/{id}/estadisticas</code>.
+                <strong>Transporte</strong>: kg declarados en <code>transporte_activos</code> (carga en tránsito / procesamiento activo).
+                Las filas se unen por nombre de material normalizado.
+            </p>
+            <div id="stats-comparativo" class="stats-tabla-wrap">
+                <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="stats-seccion-titulo">Materiales con mayor peso (ranking)</h2>
+            <div id="stats-ranking" class="stats-tabla-wrap">
+                <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="stats-seccion-titulo">Análisis de costos y márgenes (estimado)</h2>
+            <p class="stats-nota">
+                El <strong>valor recaudado</strong> se suma desde campos monetarios en los registros de ingreso (<code>valor</code>, <code>total</code>, <code>monto</code>, etc.) si existen.
+                Si tu app no guarda precios por registro, el recaudado puede salir <strong>0</strong>: igualmente puedes usar el costo/kg de referencia para ver el costo estimado del inventario.
+                El margen por material reparte el recaudado total <strong>proporcional al kg</strong> cuando no hay valor por material.
+            </p>
+            <div id="stats-margenes" class="stats-tabla-wrap">
+                <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+            </div>
+        </section>
+
+        </div>
+    </div>
+</body>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <title>Tarifas por sede - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="tarifas.js?v=tarifas9"></script>
+    <style>
+        body { margin: 0; background: #1a1a1a; color: #f0f0f0; font-family: "Segoe UI", Tahoma, sans-serif; }
+        .tf-shell { max-width: 1100px; margin: 0 auto; padding: 12px; }
+        .tf-nota { color: #c8c8c8; margin: 0 0 12px; }
+        .tf-aviso { min-height: 1.2rem; color: #ffd36a; }
+        .tf-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+        .tf-bar label { display: flex; flex-direction: column; gap: 4px; color: #ccc; font-size: 0.85rem; }
+        .tf-bar select { min-width: 220px; min-height: 40px; background: #111; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 6px 8px; }
+        .tf-tabla-wrap { overflow: auto; border: 1px solid #333; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #2a2a2a; text-align: left; }
+        th { background: #111; color: #b6f5c0; }
+        input[type="number"] { width: 120px; min-height: 36px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; padding: 4px 8px; }
+        .tf-botones { display: flex; gap: 8px; margin-top: 12px; }
+        .tf-botones .btnmnini { min-height: 40px; padding: 8px 14px; border-radius: 8px; }
+        .tf-bloque { margin: 0 0 22px; }
+        .tf-bloque[hidden] { display: none; }
+        .tf-bloque h2 { margin: 0 0 8px; color: #9dff73; font-size: 1.15rem; }
+        .tf-alta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+        .tf-alta input { min-height: 40px; min-width: 220px; background: #111; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 6px 10px; }
+        #tf-ref-compra[readonly] { color: #9dff73; border-color: #2f6a34; }
+    </style>
+</head>
+<body>
+<header style="background:#000;padding:8px 0;">
+    <center>
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-estadisticas.jpg);background-size:cover;">
+            <tr>
+                <td style="padding:6px 12px;width:1%;"><a href="index.html"><img src="logorep.png" height="68" alt=""></a></td>
+                <td style="color:#fff;padding:6px 16px;"><h1 style="margin:0;">Tarifas por sede</h1></td>
+            </tr>
+        </table>
+    </center>
+</header>
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html">Bodega <br> Pesaje</a>
+    <a href="transporte.html">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+<main class="tf-shell">
+    <p class="tf-nota">Los materiales están en la colección categorias, la misma que usa ingresos. Aquí se ajusta la tarifa de compra y de venta de cada uno. Cada sede puede tener su propia tarifa encima de esa.</p>
+    <p id="tf-aviso" class="tf-aviso"></p>
+    <div class="tf-bar">
+        <label>Ver
+            <select id="tf-vista">
+                <option value="materiales">Materiales</option>
+                <option value="sede">Materiales por sede</option>
+            </select>
+        </label>
+    </div>
+    <section class="tf-bloque" id="tf-panel-materiales">
+        <h2>Materiales</h2>
+        <div class="tf-alta">
+            <input id="tf-nuevo-nombre" type="text" maxlength="80" placeholder="Nuevo material" />
+            <button type="button" class="btnmnini" id="tf-agregar">Agregar material</button>
+        </div>
+        <div class="tf-tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Compra / kg</th>
+                        <th>Venta / kg</th>
+                    </tr>
+                </thead>
+                <tbody id="tf-materiales"></tbody>
+            </table>
+        </div>
+        <div class="tf-botones">
+            <button type="button" class="btnmnini" id="tf-guardar-materiales">Guardar tarifas de materiales</button>
+        </div>
+    </section>
+    <section class="tf-bloque" id="tf-panel-sede" hidden>
+        <h2>Materiales por sede</h2>
+        <p class="tf-nota">Si la sede no tiene una tarifa propia, se muestra la tarifa guardada del material y el punto de pago cobra esa.</p>
+        <div class="tf-bar">
+            <label>Sede
+                <select id="tf-sede"><option value="">Cargando sedes…</option></select>
+            </label>
+            <a class="btnmnini" href="estadisticas.html">Volver a módulos</a>
+            <a class="btnmnini" href="punto-pago.html">Punto de pago</a>
+        </div>
+        <div class="tf-tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Compra / kg</th>
+                        <th>Venta / kg</th>
+                    </tr>
+                </thead>
+                <tbody id="tf-cuerpo"></tbody>
+            </table>
+        </div>
+        <div class="tf-botones">
+            <button type="button" class="btnmnini" id="tf-guardar">Guardar tarifas de la sede</button>
+        </div>
+    </section>
+    <section class="tf-bloque">
+        <h2>Referencia de compra por material</h2>
+        <p class="tf-nota">La misma fórmula sirve para cualquier material. Elige el material, escribe el precio de venta por kilo y el peso de una unidad. Los tres escenarios, la unidad y la merma se recalculan.</p>
+        <div class="tf-bar">
+            <label>Material
+                <select id="tf-ref-material"><option value="">Elige el material</option></select>
+            </label>
+            <label>Compra del material (COP/kg)
+                <input id="tf-ref-compra" type="number" min="0" step="1" value="" readonly />
+            </label>
+            <label>Precio de venta (COP/kg)
+                <input id="tf-ref-venta" type="number" min="0" step="1" value="1500" />
+            </label>
+            <label>Peso de la unidad (g)
+                <input id="tf-ref-peso" type="number" min="1" step="0.1" value="1000" />
+            </label>
+            <label>Merma mínima (%)
+                <input id="tf-ref-merma-min" type="number" min="0" max="80" step="1" value="5" />
+            </label>
+            <label>Merma máxima (%)
+                <input id="tf-ref-merma-max" type="number" min="0" max="80" step="1" value="10" />
+            </label>
+        </div>
+        <p id="tf-ref-resumen" class="tf-nota"></p>
+        <div class="tf-tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Escenario</th>
+                        <th>Compra / kg</th>
+                        <th>Margen bruto / kg</th>
+                        <th>Margen</th>
+                        <th>Compra con merma</th>
+                    </tr>
+                </thead>
+                <tbody id="tf-ref-cuerpo"></tbody>
+            </table>
+        </div>
+        <div class="tf-botones">
+            <button type="button" class="btnmnini" id="tf-ref-guardar">Guardar referencia del material</button>
+        </div>
+    </section>
+</main>
+</body>
+</html>

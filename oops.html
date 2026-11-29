@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Sin acceso - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0a120c;
+            color: #f3fff6;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover { background-color: #116006; }
+        .nav-menu a:last-child { border-right: none; }
+
+        .oops-fondo {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background: #0a120c;
+        }
+
+        .oops-fondo-capa {
+            position: absolute;
+            inset: -6%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 1.4s ease;
+        }
+
+        .oops-fondo-capa.is-on {
+            opacity: 1;
+            animation: oops-paisaje 9s ease-in-out alternate infinite;
+        }
+
+        @keyframes oops-paisaje {
+            from { transform: scale(1.04) translate3d(0, 0, 0); }
+            to { transform: scale(1.14) translate3d(-2%, -1%, 0); }
+        }
+
+        .oops-escena {
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .oops-panel {
+            width: min(560px, calc(100% - 32px));
+            margin: 48px auto auto;
+            padding: 28px 26px 24px;
+            text-align: center;
+            background: rgba(8, 16, 12, 0.78);
+            border: 1px solid rgba(190, 230, 200, 0.35);
+            border-radius: 16px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .oops-panel h1 {
+            margin: 0 0 10px;
+            font-size: 1.6rem;
+        }
+
+        .oops-panel p {
+            margin: 0;
+            color: #d7efe0;
+            line-height: 1.45;
+        }
+
+        #oops-inicio {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 12px 28px;
+            border-radius: 8px;
+            background: #087c0e;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 650;
+        }
+
+        #oops-inicio:hover { background: #0a9611; }
+
+        .oops-escena > footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="oops-fondo" aria-hidden="true"></div>
+    <div class="oops-escena">
+        <header style="background-color: #000; padding: 8px 0;">
+            <center>
+                <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-index.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+                    <tr>
+                        <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                            <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+                        </td>
+                        <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                            <h1>Sin acceso</h1>
+                        </td>
+                    </tr>
+                </table>
+            </center>
+        </header>
+
+        <nav class="nav-menu">
+            <a href="index.html">Inicio</a>
+            <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+            <a href="historial.html">Historial <br> Ingresos</a>
+            <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+            <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+            <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+            <a href="estadisticas.html" id="estadisticas" class="btnmnini">Estadísticas <br> Recaudos</a>
+            <a href="nfc.html" id="nfc" class="btnmnini">NFC</a>
+            <a href="tarjetas.html">Tarjetas</a>
+            <a href="configuracion.html" id="configuracion" class="btnmnini">Configuración</a>
+            <a href="ayuda.html" id="ayuda" class="btnmnini">Ayuda</a>
+        </nav>
+
+        <main class="oops-panel">
+            <h1>Esta aplicación no tiene pantallas ni módulos disponibles</h1>
+            <p>Tu perfil no puede abrir este módulo. El menú muestra solo las pantallas de tu rol.</p>
+            <a id="oops-inicio" href="index.html">Ir al inicio</a>
+        </main>
+
+        <footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+            <nav style="margin-bottom: 8px;">
+                <a href="index.html" class="btnmnini">Inicio</a>
+                <a href="ayuda.html" class="btnmnini">Ayuda</a>
+            </nav>
+            <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2026 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+            <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+        </footer>
+    </div>
+    <script>
+        (function () {
+            var fotos = [
+                "fondos/fondo-index.jpg",
+                "fondos/fondo-recoleccion.jpg",
+                "fondos/fondo-bodega.jpg",
+                "fondos/fondo-transporte.jpg",
+                "fondos/fondo-historial.jpg",
+                "fondos/fondo-ingresos.jpg",
+                "fondos/fondo-usuarios.jpg",
+                "fondos/fondo-estadisticas.jpg",
+                "fondos/fondo-nfc.jpg",
+                "fondos/fondo-configuracion.jpg",
+                "fondos/fondo-ayuda.jpg"
+            ];
+            var fondo = document.querySelector(".oops-fondo");
+            if (!fondo) return;
+            fotos.forEach(function (src, i) {
+                var capa = document.createElement("div");
+                capa.className = "oops-fondo-capa" + (i === 0 ? " is-on" : "");
+                capa.style.backgroundImage = "url(" + src + ")";
+                fondo.appendChild(capa);
+            });
+            var capas = fondo.querySelectorAll(".oops-fondo-capa");
+            var actual = 0;
+            setInterval(function () {
+                capas[actual].classList.remove("is-on");
+                actual = (actual + 1) % capas.length;
+                capas[actual].classList.add("is-on");
+            }, 7000);
+        })();
+    </script>
+</body>
+</html>

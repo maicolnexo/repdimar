@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Recaudos - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="control-recaudos.js?v=peso1"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+        .nav-menu a:hover { background-color: #116006; }
+        .contenedor-principal { max-width: 1400px; margin: 0 auto; padding: 10px; }
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+        .btnmnini:hover { background-color: #06600a; }
+        .cr-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin: 12px 0;
+            padding: 10px;
+            background: #222;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        .cr-toolbar label {
+            font-size: 0.82em;
+            color: #bbb;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .cr-toolbar input,
+        .cr-toolbar select {
+            background: #2a2a2a;
+            border: 1px solid #555;
+            color: #eee;
+            padding: 8px 10px;
+            border-radius: 6px;
+            min-width: 160px;
+        }
+        .cr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .cr-card {
+            background: linear-gradient(145deg, #252525, #1a1a1a);
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            padding: 12px 14px;
+            border-left: 4px solid #087c0e;
+        }
+        .cr-card.oro { border-left-color: #c9a227; }
+        .cr-card.azul { border-left-color: #4da6ff; }
+        .cr-card h4 {
+            margin: 0 0 6px 0;
+            font-size: 0.75em;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .cr-card .valor {
+            font-size: 1.28em;
+            font-weight: 800;
+            color: #f5f5f5;
+            line-height: 1.15;
+        }
+        .cr-card .sub { margin-top: 4px; font-size: 0.78em; color: #888; }
+        .cr-titulo {
+            color: aliceblue;
+            border-bottom: 2px solid #087c0e;
+            padding-bottom: 6px;
+            margin: 18px 0 10px 0;
+            font-size: 1.05em;
+        }
+        .cr-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin: 12px 0 18px 0;
+        }
+        .cr-chart {
+            background: #1b1b1b;
+            border: 1px solid #3d3d3d;
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 280px;
+        }
+        .cr-chart h3 { margin: 0 0 10px 0; font-size: 0.95em; color: #7fd68a; }
+        .cr-chart canvas { max-height: 260px; }
+        .cr-tabla-wrap {
+            overflow: auto;
+            max-height: 420px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .cr-tabla { width: 100%; border-collapse: collapse; font-size: 0.82em; }
+        .cr-tabla th {
+            position: sticky;
+            top: 0;
+            background: #2d2d2d;
+            color: #cfe8d4;
+            padding: 8px;
+            text-align: left;
+            border-bottom: 2px solid #087c0e;
+            white-space: nowrap;
+        }
+        .cr-tabla td { padding: 7px 8px; border-bottom: 1px solid #333; }
+        .cr-tabla tr:nth-child(even) td { background: rgba(0, 0, 0, 0.15); }
+        .cr-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .cr-nota { font-size: 0.8em; color: #999; line-height: 1.45; margin-top: 8px; }
+        .cr-error {
+            display: none;
+            background: #4a1515;
+            border: 1px solid #8a3030;
+            color: #ffcccc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.88em;
+        }
+        .cr-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+        .cr-pill.recaudo { background: #087c0e; color: #f4fff7; }
+        .cr-pill.venta { background: #1d4e89; color: #e7f3ff; }
+        .cr-pill.est { background: #5a4a12; color: #ffe7a3; margin-left: 6px; }
+    </style>
+</head>
+<body>
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-estadisticas.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+            <tr>
+                <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                    <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+                </td>
+                <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>RECAUDOS</h1>
+                    <p style="margin:6px 0 0;font-size:0.82rem;opacity:0.85;">Control de recaudos: valor por material, ventas, margen y movimientos.</p>
+                </td>
+            </tr>
+        </table>
+    </center>
+</header>
+
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html">Bodega <br> Pesaje</a>
+    <a href="transporte.html">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+<div class="contenedor-principal">
+    <div id="cr-error" class="cr-error"></div>
+
+    <div class="cr-toolbar">
+        <label>
+            Periodo
+            <select id="cr-periodo">
+                <option value="hoy">Hoy</option>
+                <option value="7">Últimos 7 días</option>
+                <option value="30" selected>Últimos 30 días</option>
+                <option value="mes">Este mes</option>
+                <option value="todo">Todo</option>
+            </select>
+        </label>
+        <label>
+            Material
+            <input type="search" id="cr-buscar" placeholder="Filtrar por nombre" />
+        </label>
+        <button type="button" class="btnmnini" id="cr-refrescar">Actualizar</button>
+        <a class="btnmnini" href="estadisticas.html">Volver a estadísticas</a>
+    </div>
+
+    <section>
+        <h2 class="cr-titulo">Resumen del periodo</h2>
+        <div id="cr-cards" class="cr-grid">
+            <p style="grid-column:1/-1;color:#aaa;font-size:0.85em;">Cargando…</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="cr-titulo">Valor y ventas por material</h2>
+        <div class="cr-charts">
+            <div class="cr-chart">
+                <h3>Valor recaudado por material</h3>
+                <canvas id="cr-chart-valor" aria-label="Valor recaudado por material"></canvas>
+            </div>
+            <div class="cr-chart">
+                <h3>Recaudo frente a ventas</h3>
+                <canvas id="cr-chart-ventas" aria-label="Recaudo frente a ventas por material"></canvas>
+            </div>
+        </div>
+        <div id="cr-tabla" class="cr-tabla-wrap">
+            <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+        </div>
+        <p class="cr-nota" id="cr-nota"></p>
+    </section>
+
+    <section>
+        <h2 class="cr-titulo">Últimos movimientos</h2>
+        <div id="cr-movimientos" class="cr-tabla-wrap">
+            <p style="padding:12px;color:#888;font-size:0.85em;">Cargando…</p>
+        </div>
+    </section>
+</div>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+</body>
+</html>

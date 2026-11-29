@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <title>Punto de pago - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="punto-pago.js?v=pago6"></script>
+    <style>
+        body { margin: 0; background: #1a1a1a; color: #f0f0f0; font-family: "Segoe UI", Tahoma, sans-serif; }
+        .pp-shell { max-width: 720px; margin: 0 auto; padding: 12px; }
+        .pp-nota, .pp-aviso { color: #cfcfcf; }
+        .pp-aviso { min-height: 1.2rem; color: #ffd36a; }
+        .pp-modos, .pp-acciones { display: flex; gap: 8px; margin: 12px 0; }
+        .pp-modos button, .pp-acciones .btnmnini {
+            min-height: 44px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #0a9a12;
+            background: #087c0e;
+            color: #f4fff6;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pp-modos button.is-off {
+            background: #242424;
+            border-color: #555;
+        }
+        .pp-form { display: grid; gap: 10px; }
+        .pp-form label { display: flex; flex-direction: column; gap: 4px; color: #ddd; }
+        .pp-form select, .pp-form input {
+            min-height: 42px;
+            background: #111;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+        .pp-total { font-size: 1.4rem; color: #9dff73; margin: 8px 0; }
+    </style>
+</head>
+<body>
+<header style="background:#000;padding:8px 0;">
+    <center>
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-estadisticas.jpg);background-size:cover;">
+            <tr>
+                <td style="padding:6px 12px;width:1%;"><a href="index.html"><img src="logorep.png" height="68" alt=""></a></td>
+                <td style="color:#fff;padding:6px 16px;"><h1 style="margin:0;">Punto de pago</h1></td>
+            </tr>
+        </table>
+    </center>
+</header>
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html">Bodega <br> Pesaje</a>
+    <a href="transporte.html">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+<main class="pp-shell">
+    <p class="pp-nota">Compra y venta de material, con el mismo catálogo de ingresos. Al reconocer la sede se cobra la tarifa guardada para esa sede.</p>
+    <p id="pp-aviso" class="pp-aviso"></p>
+    <div class="pp-modos">
+        <button type="button" id="pp-compra" class="is-on">Compra</button>
+        <button type="button" id="pp-venta" class="is-off">Venta</button>
+    </div>
+    <form id="pp-form" class="pp-form">
+        <label>Sede
+            <select id="pp-sede"><option value="">Cargando sedes…</option></select>
+        </label>
+        <label>Material
+            <select id="pp-material"><option value="">Elige un material</option></select>
+        </label>
+        <label>Peso (kg)
+            <input id="pp-kg" type="number" min="0" step="0.01" value="" />
+        </label>
+        <p>Tarifa: <strong id="pp-tarifa">—</strong> / kg</p>
+        <p class="pp-total" id="pp-total">Total: $ 0</p>
+        <p class="pp-nota" id="pp-referencia"></p>
+        <div class="pp-acciones">
+            <button type="submit" class="btnmnini" id="pp-guardar">Guardar movimiento</button>
+            <a class="btnmnini" href="tarifas.html">Editar tarifas</a>
+            <a class="btnmnini" href="estadisticas.html">Volver</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

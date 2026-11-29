@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Transporte - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script type="module" src="transporte.js"></script>
+    <script type="module" src="transporte-rutas.js"></script>
+    <!-- Script de diagnóstico (comenta si no necesitas) -->
+    <script type="module" src="diagnostico.js"></script>
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        /* Panel monitoreo transporte */
+        .transporte-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .transporte-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .transporte-panel {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .transporte-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 1em;
+            color: #7fd68a;
+            border-bottom: 1px solid #444;
+            padding-bottom: 6px;
+        }
+
+        .conductor-fila {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .conductor-foto {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #087c0e;
+            background: #333;
+        }
+
+        .dl-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 12px;
+            font-size: 0.88em;
+        }
+
+        .dl-grid dt {
+            margin: 0;
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        .dl-grid dd {
+            margin: 0;
+            color: #eee;
+        }
+
+        #mapa-ruta {
+            height: 420px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #444;
+            z-index: 1;
+        }
+
+        .transporte-barra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .transporte-barra select {
+            background: #2a2a2a;
+            color: #f0f0f0;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            border-radius: 6px;
+            min-width: 200px;
+        }
+
+        .transporte-selector-sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .transporte-operario-combo {
+            position: relative;
+            min-width: 220px;
+            max-width: min(440px, 100%);
+        }
+
+        .transporte-operario-busqueda {
+            box-sizing: border-box;
+            width: 100%;
+            background: #2a2a2a;
+            color: #f0f0f0;
+            border: 1px solid #555;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.92em;
+        }
+
+        .transporte-operario-busqueda:focus {
+            outline: 2px solid #087c0e;
+            outline-offset: 1px;
+        }
+
+        .transporte-operario-busqueda:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .transporte-operario-sugerencias {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 4px);
+            margin: 0;
+            padding: 4px 0;
+            list-style: none;
+            background: #1e1e1e;
+            border: 1px solid #555;
+            border-radius: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 80;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .transporte-operario-sugerencias li {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.88em;
+            color: #e8e8e8;
+            line-height: 1.35;
+        }
+
+        .transporte-operario-sugerencias li:hover,
+        .transporte-operario-sugerencias li[aria-selected="true"] {
+            background: #2d5a38;
+            color: #fff;
+        }
+
+        .estado-chip {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78em;
+            font-weight: 600;
+            background: #334;
+            color: #bde7c9;
+        }
+
+        .estado-chip.en-ruta {
+            background: #0d4d1c;
+            color: #c8f5d0;
+        }
+
+        .mensaje-firestore {
+            font-size: 0.82em;
+            color: #b0b0b0;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        label.demo-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #transporte-banner-error {
+            display: none;
+            background: #4a1515;
+            border: 1px solid #8a3030;
+            color: #ffcccc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.88em;
+        }
+
+        .transporte-seguimiento-panel {
+            margin-bottom: 14px;
+            padding: 14px 16px;
+            background: linear-gradient(165deg, #152018 0%, #121814 100%);
+            border: 1px solid #2d4a32;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .transporte-seguimiento-panel h3 {
+            margin: 0 0 8px 0;
+            font-size: 0.98rem;
+            color: #dff5e4;
+            font-weight: 700;
+        }
+
+        .transporte-seguimiento-inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .transporte-seguimiento-path code {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: #0e1210;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #b8e8c8;
+            word-break: break-all;
+        }
+
+        .transporte-led-seguimiento {
+            font-size: 0.84rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #444;
+            background: #222;
+            color: #ccc;
+        }
+
+        .transporte-led-seguimiento.transporte-led-ok {
+            border-color: #2a8a3e;
+            background: rgba(13, 156, 61, 0.2);
+            color: #9fefb0;
+        }
+
+        .transporte-seguimiento-detalle {
+            margin: 10px 0 0;
+            font-size: 0.81rem;
+            color: #9aba9f;
+        }
+
+        .transporte-contrato-details {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #aab5af;
+        }
+
+        .transporte-contrato-details summary {
+            cursor: pointer;
+            color: #8fdfaa;
+            font-weight: 600;
+        }
+
+        .transporte-contrato-details pre {
+            margin: 10px 0 0;
+            padding: 12px;
+            overflow-x: auto;
+            background: #0a0c0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            color: #c8dcc8;
+            line-height: 1.45;
+        }
+
+        #transporte-btn-copy-ruta {
+            margin-top: 8px;
+            margin-left: 0;
+        }
+
+        .transporte-rutas-section {
+            margin-bottom: 22px;
+            padding: 16px;
+            background: linear-gradient(165deg, #1a221e 0%, #151a18 100%);
+            border: 1px solid #2d4a32;
+            border-radius: 10px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .transporte-rutas-section h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.08em;
+            color: #dff5e4;
+            border-bottom: 1px solid #2a4a32;
+            padding-bottom: 8px;
+        }
+
+        #transporte-rutas-msg {
+            min-height: 1.2em;
+            margin: 8px 0 12px;
+            font-size: 0.84rem;
+            color: #aaa;
+        }
+
+        .transporte-rutas-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .transporte-rutas-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .transporte-rutas-form {
+            background: #1a1f1c;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .transporte-rutas-form label {
+            display: block;
+            font-size: 0.76rem;
+            color: #9aba9f;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .transporte-rutas-form input,
+        .transporte-rutas-form select,
+        .transporte-rutas-form textarea {
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            background: #0f1210;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #eee;
+            font-size: 0.88rem;
+        }
+
+        .transporte-rutas-form textarea {
+            min-height: 64px;
+            resize: vertical;
+        }
+
+        .transporte-rutas-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        #transporte-rutas-paradas {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .transporte-rutas-parada-fila {
+            background: #121614;
+            border: 1px solid #353d38;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .trp-parada-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .trp-orden {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #7fd68a;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .trp-quitar {
+            background: #3a2020;
+            color: #faa;
+            border: 1px solid #633;
+            border-radius: 6px;
+            padding: 2px 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .trp-coords {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .transporte-rutas-tabla-wrap {
+            overflow: auto;
+            max-height: 420px;
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+
+        .transporte-rutas-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .transporte-rutas-tabla th,
+        .transporte-rutas-tabla td {
+            border-bottom: 1px solid #333;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .transporte-rutas-tabla thead th {
+            position: sticky;
+            top: 0;
+            background: #252b28;
+            color: #b8d4be;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .transporte-rutas-tabla .num {
+            text-align: right;
+        }
+
+        .trp-chip {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #333;
+            color: #ddd;
+        }
+
+        .trp-estado-asignada { background: #1a3d5c; color: #9fd4ff; }
+        .trp-estado-en_curso { background: #0d4d1c; color: #c8f5d0; }
+        .trp-estado-completada { background: #3a3a2a; color: #ddd; }
+        .trp-estado-borrador { background: #333; color: #bbb; }
+
+        .transporte-rutas-schema {
+            margin-top: 12px;
+            padding: 0;
+            background: #0e1210;
+            border: 1px solid #2a3830;
+            border-radius: 10px;
+            font-size: 0.76rem;
+            color: #a8b8ae;
+            line-height: 1.45;
+            overflow: hidden;
+        }
+
+        .transporte-rutas-schema code {
+            color: #b8e0c4;
+            font-size: 0.72em;
+        }
+
+        .trp-schema-head {
+            padding: 10px 14px;
+            background: linear-gradient(180deg, #152018 0%, #0e1210 100%);
+            border-bottom: 1px solid #2a3830;
+        }
+
+        .trp-schema-head strong {
+            display: block;
+            font-size: 0.82rem;
+            color: #c8efd4;
+            letter-spacing: 0.02em;
+        }
+
+        .trp-schema-sub {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.72rem;
+            color: #7a9082;
+            font-weight: 500;
+        }
+
+        .trp-schema-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0;
+            padding: 10px 12px 12px;
+        }
+
+        .trp-schema-card {
+            padding: 10px 12px;
+            margin: 4px;
+            background: #0a0e0c;
+            border: 1px solid #243028;
+            border-radius: 8px;
+            min-width: 0;
+        }
+
+        .trp-schema-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #7ec995;
+        }
+
+        .trp-schema-card ul {
+            margin: 0;
+            padding: 0 0 0 16px;
+        }
+
+        .trp-schema-card li {
+            margin: 4px 0;
+        }
+
+        .trp-schema-card .trp-schema-nested {
+            margin: 6px 0 0 0;
+            padding: 8px 10px;
+            list-style: none;
+            background: #0e1612;
+            border-radius: 6px;
+            border-left: 3px solid #2d5a3d;
+        }
+
+        .trp-schema-card .trp-schema-nested li {
+            margin: 3px 0;
+        }
+
+        .trp-schema-k {
+            color: #d0e8d6;
+            font-weight: 600;
+        }
+
+        .trp-schema-note {
+            margin: 8px 12px 4px;
+            padding: 8px 10px;
+            font-size: 0.7rem;
+            color: #7a9082;
+            background: #0a100c;
+            border-radius: 6px;
+            border: 1px dashed #2a3830;
+        }
+
+        .transporte-rutas-veh-carga {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 14px 0 8px;
+            padding: 12px;
+            background: #121814;
+            border: 1px solid #2a3830;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .transporte-rutas-veh-carga {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .transporte-rutas-veh-carga h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.82rem;
+            color: #9fe0b0;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .trp-dir-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .trp-dir-row label {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .trp-buscar-dir {
+            background: #1a4a6e !important;
+            border-color: #3a6a8e !important;
+            color: #e8f4ff !important;
+            padding: 8px 12px !important;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .trp-buscar-dir:hover {
+            filter: brightness(1.08);
+        }
+
+        .trp-sugerencias {
+            list-style: none;
+            margin: 6px 0 0;
+            padding: 0;
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid #3d5a48;
+            border-radius: 6px;
+            background: #0e1210;
+            display: none;
+        }
+
+        .trp-sugerencias:not([hidden]) {
+            display: block;
+        }
+
+        .trp-sugerencias li {
+            padding: 8px 10px;
+            font-size: 0.78rem;
+            color: #dceee0;
+            cursor: pointer;
+            border-bottom: 1px solid #252b28;
+            line-height: 1.35;
+        }
+
+        .trp-sugerencias li:hover,
+        .trp-sugerencias li.trp-sel {
+            background: #1e3d28;
+            color: #fff;
+        }
+
+        .trp-geo-hint {
+            font-size: 0.68rem;
+            color: #6a8a72;
+            margin: 4px 0 0;
+        }
+
+        .transporte-ruta-bodega-metricas {
+            margin: 8px 0 10px;
+            padding: 10px 12px;
+            background: #0f1612;
+            border: 1px solid #2d4a32;
+            border-radius: 8px;
+        }
+
+        .transporte-ruta-bodega-metricas[hidden] {
+            display: none !important;
+        }
+
+        .trp-bodega-metricas-dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 14px;
+            margin: 0;
+            font-size: 0.8rem;
+        }
+
+        .trp-bodega-metricas-dl dt {
+            margin: 0;
+            color: #8fa894;
+            font-weight: 600;
+        }
+
+        .trp-bodega-metricas-dl dd {
+            margin: 0;
+            color: #d4f0dc;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trp-bodega-g {
+            font-size: 0.72rem;
+            color: #7a9a82;
+        }
+
+        .trp-bodega-nota {
+            margin: 8px 0 0;
+            font-size: 0.68rem;
+            color: #6a8a72;
+            line-height: 1.4;
+        }
+    </style>
+
+   
+</head>
+
+<body>
+
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-transporte.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>TRANSPORTE Y PROCESAMIENTO</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+<div class="contenedor-principal">
+
+    <section class="transporte-rutas-section">
+        <h2>Asignación de rutas y recorridos (<code>transporte</code>)</h2>
+
+        <div id="transporte-rutas-msg"></div>
+
+        <div class="transporte-rutas-grid">
+            <div class="transporte-rutas-form">
+                <h3 style="margin:0 0 12px 0;font-size:0.95em;color:#9fe0b0;border-bottom:1px solid #333;padding-bottom:6px;">Editor de recorrido</h3>
+                <label for="transporte-ruta-docid">ID documento (Firestore)</label>
+                <input id="transporte-ruta-docid" type="text" readonly placeholder="(se genera al guardar nueva ruta)" />
+                <label for="transporte-ruta-nombre">Nombre del recorrido</label>
+                <input id="transporte-ruta-nombre" type="text" placeholder="Ej. Ruta sur — reciclaje 09-may" maxlength="120" />
+                <label for="transporte-ruta-operador">Operario asignado</label>
+                <select id="transporte-ruta-operador"></select>
+                <label for="transporte-ruta-estado">Estado para la app</label>
+                <select id="transporte-ruta-estado">
+                    <option value="borrador">borrador (no mostrar al conductor)</option>
+                    <option value="asignada">asignada (lista para iniciar)</option>
+                    <option value="en_curso">en_curso</option>
+                    <option value="completada">completada</option>
+                </select>
+                <label for="transporte-ruta-notas">Notas generales / instrucciones</label>
+                <textarea id="transporte-ruta-notas" placeholder="Indicaciones de carga, horario de planta, contacto en sitio…"></textarea>
+
+                <div class="transporte-rutas-veh-carga">
+                    <div>
+                        <h4>Vehículo</h4>
+                        <label for="transporte-ruta-veh-placa">Placa</label>
+                        <input id="transporte-ruta-veh-placa" type="text" placeholder="Ej. ABC123" maxlength="20" autocomplete="off" />
+                        <label for="transporte-ruta-veh-marca">Marca</label>
+                        <input id="transporte-ruta-veh-marca" type="text" placeholder="Ej. Chevrolet" maxlength="60" />
+                        <label for="transporte-ruta-veh-modelo">Modelo</label>
+                        <input id="transporte-ruta-veh-modelo" type="text" placeholder="Ej. NQR 75" maxlength="60" />
+                        <label for="transporte-ruta-veh-tipo">Tipo</label>
+                        <input id="transporte-ruta-veh-tipo" type="text" placeholder="Camión, furgón, pickup…" maxlength="60" />
+                    </div>
+                    <div>
+                        <h4>Carga</h4>
+                        <label for="transporte-ruta-carga-material">Material (inventario bodega)</label>
+                        <select id="transporte-ruta-carga-material"></select>
+                        <div id="transporte-ruta-bodega-metricas" class="transporte-ruta-bodega-metricas" hidden></div>
+                        <label for="transporte-ruta-carga-peso">Peso transportado / estimado (kg)</label>
+                        <input id="transporte-ruta-carga-peso" type="text" inputmode="decimal" placeholder="Ej. 1250 o 1.250,5" />
+                        <label for="transporte-ruta-carga-unidades">Unidades (opcional)</label>
+                        <input id="transporte-ruta-carga-unidades" type="text" inputmode="numeric" placeholder="Bultos, sacos…" maxlength="20" />
+                        <label for="transporte-ruta-carga-procesamiento">Procesamiento</label>
+                        <select id="transporte-ruta-carga-procesamiento">
+                            <option value="en_procesar">En procesar</option>
+                            <option value="procesado">Procesado</option>
+                            <option value="sin_clasificar">Sin clasificar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-top:4px;">
+                    <span style="font-size:0.78rem;color:#8a9a8e;font-weight:700;">Paradas del recorrido (orden = secuencia) · coordenadas desde la dirección</span>
+                    <p class="trp-geo-hint">Escriba dirección o sitio (Colombia recomendado) y espere sugerencias, o pulse <strong>Buscar</strong>. Datos vía Photon / OpenStreetMap.</p>
+                    <div id="transporte-rutas-paradas"></div>
+                    <button type="button" class="btnmnini" id="transporte-rutas-btn-add-parada" style="margin-top:8px;">+ Añadir parada</button>
+                </div>
+
+                <div class="transporte-rutas-toolbar">
+                    <button type="button" class="btnmnini" id="transporte-rutas-btn-guardar" style="font-weight:700;">Guardar ruta</button>
+                    <button type="button" class="btnmnini" id="transporte-rutas-btn-nueva" style="background:#2a3a44;border-color:#4a5a64;">Nueva ruta</button>
+                    <button type="button" class="btnmnini" id="transporte-rutas-btn-eliminar" style="background:#4a2020;border-color:#844;">Eliminar documento</button>
+                </div>
+
+                <div class="transporte-rutas-schema" aria-label="Estructura de datos guardada con la ruta">
+                    <div class="trp-schema-head">
+                        <strong>Campos guardados con la ruta</strong>
+                        <span class="trp-schema-sub">Nombres de propiedad tal como los lee la app (referencia técnica).</span>
+                    </div>
+                    <div class="trp-schema-grid">
+                        <div class="trp-schema-card">
+                            <h4>Ruta y operador</h4>
+                            <ul>
+                                <li><span class="trp-schema-k"><code>nombre</code></span> — título del recorrido</li>
+                                <li><span class="trp-schema-k"><code>operadorId</code></span> — mismo id que el operario asignado</li>
+                                <li><span class="trp-schema-k"><code>estado</code></span> — borrador, asignada, en curso, completada…</li>
+                                <li><span class="trp-schema-k"><code>notasRuta</code></span> — observaciones generales (opcional)</li>
+                            </ul>
+                        </div>
+                        <div class="trp-schema-card">
+                            <h4>Vehículo <code>vehiculo</code></h4>
+                            <ul class="trp-schema-nested">
+                                <li><code>placa</code>, <code>marca</code>, <code>modelo</code>, <code>tipo</code></li>
+                            </ul>
+                        </div>
+                        <div class="trp-schema-card">
+                            <h4>Carga <code>carga</code></h4>
+                            <ul>
+                                <li><span class="trp-schema-k"><code>material</code></span> — referencia al inventario</li>
+                                <li><span class="trp-schema-k"><code>pesoKg</code></span> — peso transportado o estimado</li>
+                                <li><span class="trp-schema-k"><code>inventarioBodegaOrigen</code></span> — instantánea al guardar: kg producción, entrada, disponible y saldo</li>
+                            </ul>
+                        </div>
+                        <div class="trp-schema-card">
+                            <h4>Paradas y trazado</h4>
+                            <ul>
+                                <li><span class="trp-schema-k"><code>paradas[]</code></span> — lista ordenada; cada ítem incluye <code>orden</code>, <code>nombre</code>, <code>direccion</code>, <code>lat</code>, <code>lng</code>, <code>notas</code></li>
+                                <li><span class="trp-schema-k"><code>puntosRuta[]</code></span> — puntos del trazado en el mapa</li>
+                            </ul>
+                        </div>
+                        <div class="trp-schema-card">
+                            <h4>Control de versión</h4>
+                            <ul>
+                                <li><span class="trp-schema-k"><code>schemaVersion</code></span> — número de formato del documento</li>
+                                <li><span class="trp-schema-k"><code>createdAt</code></span> / <code>updatedAt</code> — fechas de creación y última edición</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="trp-schema-note">La app puede hacer <em>merge</em> de estos campos: conviene no borrar claves que la app siga usando en versiones anteriores.</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin:0 0 10px 0;font-size:0.95em;color:#9fe0b0;">Rutas registradas</h3>
+                <div class="transporte-rutas-tabla-wrap">
+                    <table class="transporte-rutas-tabla">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Operador</th>
+                                <th>Estado</th>
+                                <th class="num">Paradas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transporte-rutas-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Monitoreo de transporte en vivo</h2>
+
+        <div id="transporte-seguimiento-panel" class="transporte-seguimiento-panel">
+            <h3>Seguimiento GPS en vivo</h3>
+            <p class="mensaje-firestore" style="margin:0 0 6px 0;">
+                En ruta, la app debe mantener el <strong>servicio de ubicación en primer plano</strong> para enviar coordenadas a la nube.
+                Usa el <strong>mismo identificador de operario</strong> que aparece en el listado de esta web: así cada punto nuevo se asocia al viaje correcto y el mapa se actualiza al instante, sin recargar la página.
+            </p>
+            <div class="transporte-seguimiento-inner">
+                <div class="transporte-seguimiento-path">
+                    <strong style="font-size:0.82rem;color:#aab5af;">Ruta del documento (colección / ID)</strong><br />
+                    <code id="transporte-seguimiento-ruta">transporte_activos/…</code><br />
+                    <button type="button" class="btnmnini" id="transporte-btn-copy-ruta">Copiar ruta</button>
+                </div>
+                <div id="transporte-led-en-vivo" class="transporte-led-seguimiento" aria-live="polite">—</div>
+            </div>
+            <p id="transporte-seguimiento-detalle" class="transporte-seguimiento-detalle"></p>
+            <details class="transporte-contrato-details">
+                <summary>Campos que reconoce esta web (merge recomendado)</summary>
+                <pre id="transporte-contrato-pre"></pre>
+            </details>
+        </div>
+
+        <p class="mensaje-firestore">
+            Elige el <strong>operario</strong> en el buscador (colección <code>operators</code>). La ruta planificada desde arriba puede cargarse con <strong>→ Viaje activo</strong> en la tabla de rutas.
+        </p>
+
+        <div id="transporte-banner-error"></div>
+
+        <div class="transporte-barra">
+            <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.9em;flex-wrap:wrap;">
+                <span style="padding-top:8px;">Operario:</span>
+                <span style="display:flex;flex-direction:column;gap:4px;">
+                    <span class="transporte-operario-combo" id="transporte-operario-combo">
+                        <input
+                            type="search"
+                            id="transporte-operario-busqueda"
+                            class="transporte-operario-busqueda"
+                            placeholder="Escribe nombre, rol o ID…"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-label="Buscar operario por nombre o rol"
+                            aria-autocomplete="list"
+                            aria-controls="transporte-operario-sugerencias"
+                            aria-expanded="false"
+                        />
+                        <ul id="transporte-operario-sugerencias" class="transporte-operario-sugerencias" role="listbox" hidden></ul>
+                    </span>
+                    <select id="transporte-selector-operarios" class="transporte-selector-sr-only" aria-hidden="true" tabindex="-1" title="Selección sincronizada con la búsqueda"></select>
+                </span>
+            </label>
+            <span id="transporte-estado" class="estado-chip">—</span>
+            <span id="transporte-actualizado" style="font-size:0.8em;color:#888;"></span>
+            <label class="demo-toggle">
+                <input type="checkbox" id="transporte-demo" />
+                Modo demo (ruta simulada sin Firestore)
+            </label>
+        </div>
+
+        <div class="transporte-layout">
+            <div class="transporte-panel">
+                <h3>Conductor</h3>
+                <div class="conductor-fila">
+                    <img id="conductor-foto" class="conductor-foto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Foto del conductor" width="120" height="120" />
+                    <dl class="dl-grid" id="conductor-datos"></dl>
+                </div>
+            </div>
+
+            <div class="transporte-panel">
+                <h3>Vehículo</h3>
+                <dl class="dl-grid" id="vehiculo-datos"></dl>
+            </div>
+
+            <div class="transporte-panel">
+                <h3>Carga</h3>
+                <dl class="dl-grid" id="carga-datos"></dl>
+            </div>
+
+            <div class="transporte-panel">
+                <h3>Ruta en tiempo real</h3>
+                <div id="mapa-ruta" role="application" aria-label="Mapa de la ruta del conductor"></div>
+                <p id="mapa-leyenda" style="margin:8px 0 0 0;font-size:0.8em;color:#999;"></p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2026 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</body>
+
+</html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Configuración - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
+    <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navegación */
+        .nav-menu {
+            display: flex;
+            gap: 0;
+            background-color: #087c0e;
+            flex-wrap: wrap;
+        }
+
+        .nav-menu a {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            color: aliceblue;
+            border-right: 1px solid #065a0b;
+            transition: background-color 0.3s ease;
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        .nav-menu a:hover {
+            background-color: #116006;
+        }
+
+        .nav-menu a:last-child {
+            border-right: none;
+        }
+
+        /* Tabla de categorías */
+        .categorias-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .categoria-encabezado {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            padding: 8px 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .categoria-celda {
+            background-color: #1a1a1a;
+            border: 1px solid #444;
+            padding: 10px 5px;
+            min-height: 60px;
+            vertical-align: top;
+        }
+
+        .categoria-datos {
+            text-align: center;
+        }
+
+        .categoria-datos p {
+            margin: 4px 0;
+            font-size: 0.8em;
+        }
+
+        /* Botones de acciones rápidas */
+        #acciones-rapidas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #222;
+            border-radius: 4px;
+        }
+
+        .btn-accion-rapida {
+            background-color: #087c0e;
+            color: white;
+            border: none;
+            padding: 8px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 70px;
+        }
+
+        .btn-accion-rapida:hover {
+            background-color: #06600a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-accion-rapida div:first-child {
+            font-size: 1.3em;
+        }
+
+        .btn-accion-rapida div:last-child {
+            line-height: 1.1;
+        }
+
+        /* Contenedor principal */
+        .contenedor-principal {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .btnmnini {
+            color: aliceblue;
+            background-color: #087c0e;
+            border: 1px solid #81797c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            font-size: 0.85em;
+        }
+
+        .btnmnini:hover {
+            background-color: #06600a;
+        }
+
+        section {
+            margin-bottom: 15px !important;
+        }
+
+        section h2 {
+            margin: 5px 0 8px 0 !important;
+            font-size: 1.1em !important;
+        }
+
+        section ul {
+            margin: 5px 0 !important;
+            padding-left: 20px;
+        }
+
+        section ul li {
+            margin: 3px 0 !important;
+            font-size: 0.9em;
+        }
+
+        section p {
+            margin: 5px 0 !important;
+            font-size: 0.9em;
+        }
+
+        /* Ajustes (config_rep) */
+        .cfg-panel {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .cfg-panel h3 {
+            margin: 0 0 12px;
+            font-size: 1em;
+            color: #a8dfb0;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .cfg-grid-campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px 16px;
+        }
+
+        .cfg-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .cfg-field label {
+            font-size: 0.74em;
+            color: #9a9a9a;
+            font-weight: 600;
+        }
+
+        .cfg-field input:not([type="checkbox"]),
+        .cfg-field select,
+        .cfg-field textarea {
+            background: #101010;
+            border: 1px solid #4a4a4a;
+            border-radius: 6px;
+            color: #eee;
+            padding: 8px 10px;
+            font-size: 0.9em;
+            font-family: inherit;
+        }
+
+        .cfg-field textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .cfg-field-span-2 {
+            grid-column: 1 / -1;
+        }
+
+        .cfg-check-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .cfg-check-line label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82em;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        .cfg-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        .cfg-btn {
+            background: #087c0e;
+            color: #fff;
+            border: 1px solid #0a6021;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cfg-btn:hover {
+            background: #0a9a12;
+        }
+
+        .cfg-btn-secundario {
+            background: #2a3f5e;
+            border-color: #3d5c8c;
+        }
+
+        .cfg-btn-secundario:hover {
+            background: #365a82;
+        }
+
+        .cfg-error {
+            display: none;
+            background: #4a1515;
+            border: 1px solid #8a3030;
+            color: #ffcccc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.85em;
+        }
+
+        .cfg-estado {
+            font-size: 0.82em;
+            color: #9ab39b;
+            margin-top: 8px;
+        }
+
+        .cfg-hint-small {
+            font-size: 0.72em;
+            color: #888;
+            line-height: 1.35;
+            margin: -4px 0 8px;
+        }
+
+        .cfg-tabla-precios-wrap {
+            overflow-x: auto;
+            border: 1px solid #383838;
+            border-radius: 8px;
+            max-height: min(520px, 68vh);
+        }
+
+        .cfg-tabla-precios {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84em;
+        }
+
+        .cfg-tabla-precios th {
+            background: #2e2e2e;
+            color: #b8dfb8;
+            text-align: left;
+            padding: 8px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .cfg-tabla-precios td {
+            border-bottom: 1px solid #333;
+            padding: 6px 10px;
+            vertical-align: middle;
+            color: #ddd;
+        }
+
+        .cfg-tabla-precios tbody tr:nth-child(even) td {
+            background: #1a231a05;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .cfg-inp.cfg-precio-kg {
+            max-width: 140px;
+        }
+
+        .cfg-muted {
+            color: #888;
+            padding: 12px !important;
+        }
+
+        code {
+            font-size: 0.88em;
+            color: #9ecfff;
+            background: #111;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .cfg-hero {
+            background: linear-gradient(165deg, #152218 0%, #1a1f1a 55%, #121612 100%);
+            border: 1px solid #2a4030;
+            border-radius: 12px;
+            padding: 16px 18px 18px;
+            margin-bottom: 16px;
+        }
+
+        .cfg-hero-titulo {
+            margin: 10px 0 6px 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #d8f5df;
+            letter-spacing: 0.02em;
+        }
+
+        .cfg-hero-texto {
+            margin: 0;
+            max-width: 720px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #a8c4ae;
+        }
+
+        .cfg-hero-sesion {
+            margin: 0 0 6px 0 !important;
+        }
+
+        .cfg-hero-estado {
+            margin: 0 0 4px 0 !important;
+        }
+
+        .cfg-layout-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cfg-dos-columnas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+
+        .cfg-panel--tarifas {
+            border-color: #2d6a3a;
+            box-shadow: 0 0 0 1px rgba(8, 124, 14, 0.22);
+        }
+
+        .cfg-panel-head {
+            margin-bottom: 12px;
+        }
+
+        .cfg-panel-head h3 {
+            margin: 0 0 6px 0;
+            font-size: 0.95rem;
+            color: #b8ecc4;
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+
+        .cfg-panel-head .cfg-hint-small {
+            margin: 0;
+        }
+
+        .cfg-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #1a3d28;
+            color: #9ee0b0;
+            margin-bottom: 8px;
+        }
+
+        .cfg-info-details {
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 4px 12px 10px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .cfg-info-details summary {
+            cursor: pointer;
+            padding: 8px 4px;
+            font-weight: 600;
+            color: #c5d8c8;
+        }
+
+        .cfg-info-details ul {
+            margin: 6px 0 4px;
+            padding-left: 18px;
+            line-height: 1.45;
+        }
+
+        .cfg-hub {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .cfg-hub-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            min-height: 220px;
+            padding: 22px 20px;
+            text-decoration: none;
+            color: inherit;
+            background: linear-gradient(165deg, #1c2a20 0%, #161616 70%);
+            border: 1px solid #2d6a3a;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .cfg-hub-card:hover {
+            border-color: #9fe0b0;
+            transform: translateY(-2px);
+        }
+
+        .cfg-hub-card h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: #e7ffee;
+        }
+
+        .cfg-hub-card p {
+            margin: 0;
+            flex: 1;
+            color: #b7cfc0;
+            line-height: 1.45;
+            font-size: 0.92rem;
+        }
+    </style>
+
+   
+</head>
+
+<body>
+<header style="background-color: #000; padding: 8px 0;">
+    <center>
+        
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-configuracion.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+        <tr>
+            <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+            </td>
+            <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>Configuración</h1>
+                </td>
+        </tr>
+
+    </table>
+    </center>
+</header>
+
+<!-- Menú de navegación -->
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html" id="estadisticas" class="btnmnini">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html" id="nfc" class="btnmnini">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html" id="configuracion" class="btnmnini">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<script>
+(function () {
+  var PAGINA = {"index.html":"inicio","recoleccion.html":"recoleccion","clasificacion.html":"clasificacion","historial.html":"historial","ingresos.html":"ingresos","bodega.html":"bodega","pesaje.html":"pesaje","transporte.html":"transporte","procesamiento.html":"procesamiento","usuarios.html":"operadores","operadores.html":"operadores","estadisticas.html":"estadisticas","recaudos.html":"estadisticas_recaudos","control-recaudos.html":"estadisticas_recaudos","tarifas.html":"estadisticas_tarifas","punto-pago.html":"punto_pago","nfc.html":"nfc","tarjetas.html":"tarjetas","configuracion.html":"configuracion","configuracion-sistema.html":"configuracion","ajustes-globales.html":"pantallas","ayuda.html":"ayuda"};
+  function archivo(href) { return String(href || "").split("?")[0].split("#")[0].split("/").pop().toLowerCase(); }
+  function clave(v) { return String(v || "").trim().toLowerCase(); }
+  var raw = null;
+  try { raw = JSON.parse(sessionStorage.getItem("repdimar-menu-acceso") || localStorage.getItem("repdimar-menu-acceso") || "null"); } catch (e) { return; }
+  if (!raw) return;
+  var ocultos = raw.ocultos;
+  if (!ocultos && raw.pantallas) {
+    ocultos = {};
+    var rol = clave(raw.rol);
+    var admin = rol === "administrador";
+    Object.keys(PAGINA).forEach(function (nombre) {
+      var p = raw.pantallas[PAGINA[nombre]];
+      if (!p) return;
+      var ok = p.visible !== false;
+      if (ok && !admin && Array.isArray(p.roles)) ok = !rol || p.roles.some(function (item) { return clave(item) === rol; });
+      if (!ok) ocultos[nombre] = 1;
+    });
+  }
+  if (!ocultos) return;
+  document.querySelectorAll(".nav-menu a[href]").forEach(function (a) {
+    if (!ocultos[archivo(a.getAttribute("href"))]) return;
+    a.hidden = true;
+    a.classList.add("repdimar-pantalla-oculta");
+  });
+})();
+</script>
+
+
+    <div class="contenedor-principal">
+
+        <div class="cfg-hero">
+            <h2 class="cfg-hero-titulo">Configuración</h2>
+            <p class="cfg-hero-texto">
+                Elige qué quieres abrir. La configuración actual sigue en su propia pantalla.
+                Ajuste globales enciende o apaga las aplicaciones del menú.
+            </p>
+        </div>
+
+        <div class="cfg-hub">
+            <a class="cfg-hub-card" href="configuracion-sistema.html">
+                <span class="cfg-badge">Pantalla actual</span>
+                <h2>Configuración</h2>
+                <p>Tarifas de compra por kilo, datos del sitio, moneda y opciones de la aplicación del operario.</p>
+                <span class="btnmnini">Abrir configuración</span>
+            </a>
+            <a class="cfg-hub-card" href="ajustes-globales.html">
+                <span class="cfg-badge">Aplicaciones</span>
+                <h2>Ajuste globales</h2>
+                <p>Menú interno con las aplicaciones del gestor. Cada botón se activa o se desactiva.</p>
+                <span class="btnmnini">Abrir ajuste globales</span>
+            </a>
+        </div>
+
+    </div>
+
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="index.html" class="btnmnini">Inicio</a>
+        <a href="ayuda.html" class="btnmnini">Ayuda</a>
+        <a href="#" class="btnmnini">Contacto</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+    <p style="margin: 0; font-size: 0.75em; color: #888;">Desarrollado por Michael Carreño</p>
+</footer>
+
+</body>
+
+</html>

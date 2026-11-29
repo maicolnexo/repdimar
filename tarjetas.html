@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="menu-previo.js?v=menu5"></script>
+    <link rel="icon" type="image/png" href="logorep.png">
+    <link rel="apple-touch-icon" href="logorep.png">
+    <title>Tarjetas - REPDIMAR</title>
+    <link rel="stylesheet" href="style.css?v=usuario82">
+    <link rel="stylesheet" href="auth-portal.css?v=acceso9">
+    <script type="module" src="auth-portal.js?v=acceso17"></script>
+    <script type="module" src="nav-activa.js?v=usuario112"></script>
+    <script src="qrcode-generator.js?v=gafete5"></script>
+    <script type="module" src="tarjetas.js?v=gafete10"></script>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a1a;
+            color: #fff;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .tarjetas-shell {
+            max-width: 1080px;
+            margin: 16px auto 24px;
+            padding: 0 12px;
+        }
+        .tarjetas-cabecera h2 {
+            margin: 0 0 6px;
+            color: #8dff63;
+        }
+        .tarjetas-cabecera p {
+            margin: 0 0 14px;
+            color: #cfcfcf;
+        }
+        .tarjetas-buscar {
+            width: 100%;
+            max-width: 420px;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+        }
+        .tarjetas-aviso {
+            min-height: 1.2rem;
+            color: #ffd36a;
+        }
+        .tarjetas-columnas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .tarjetas-col {
+            background: #111;
+            border: 1px solid #2c2c2c;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .tarjetas-col h3 {
+            margin: 0 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .tarjetas-col h3 span {
+            font-size: 0.85rem;
+            color: #9dff73;
+        }
+        .tarjetas-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .tarjeta-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #1c1c1c;
+            border: 1px solid #333;
+        }
+        .tarjeta-item strong {
+            letter-spacing: 0.04em;
+        }
+        .tarjeta-item p {
+            margin: 4px 0 0;
+            color: #c8c8c8;
+            overflow-wrap: break-word;
+        }
+        .tarjeta-item.is-bloqueada {
+            border-color: #8a3040;
+        }
+        .tarjeta-item.is-bloqueada strong {
+            color: #ff8aa0;
+        }
+        .tarjetas-vacia {
+            margin: 0;
+            color: #9a9a9a;
+        }
+        .tarjeta-item.is-elegida {
+            border-color: #8dff63;
+        }
+        .tarjeta-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .tarjeta-acciones .btnmnini {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 5px 10px;
+            border: 1px solid #0a9a12;
+            border-radius: 8px;
+            background: #087c0e;
+            color: #f4fff6;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .tarjeta-acciones .tarjeta-desvincular {
+            background: #3a2424;
+            border-color: #8a3040;
+        }
+        .tarjetas-trabajo {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .gafete-panel {
+            background: #111;
+            border: 1px solid #2c2c2c;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .gafete-panel h3 {
+            margin: 0 0 10px;
+            color: #b6f5c0;
+        }
+        .gafete-giro {
+            width: 260px;
+            height: 360px;
+            margin: 0 auto 8px;
+            perspective: 1100px;
+        }
+        .gafete-giro-inner {
+            position: relative;
+            width: 260px;
+            height: 360px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+        .gafete-giro.is-reverso .gafete-giro-inner {
+            transform: rotateY(180deg);
+        }
+        .gafete-hoja,
+        .gafete-reverso {
+            width: 260px;
+            height: 360px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.93), rgba(0, 0, 0, 0.94)),
+                url("logorep.png") center 34% / 120px no-repeat,
+                #000;
+            color: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            backface-visibility: hidden;
+            border: 1px solid #2a2a2a;
+        }
+        .gafete-reverso {
+            position: absolute;
+            inset: 0;
+            transform: rotateY(180deg);
+        }
+        .gafete-cuidado {
+            margin: 0;
+            padding: 0 0 0 16px;
+            text-align: left;
+            font-size: 0.68rem;
+            line-height: 1.35;
+            color: #f4f4f4;
+        }
+        .gafete-cuidado li {
+            margin: 0 0 2px;
+            padding: 0;
+        }
+        .gafete-cuerpo-reverso {
+            padding-top: 2px;
+            gap: 4px;
+        }
+        .gafete-qr {
+            width: max-content;
+            max-width: calc(100% - 8px);
+            margin: 2px auto;
+            padding: 6px;
+            background: #fff;
+            border-radius: 8px;
+            color: #111;
+            position: relative;
+            z-index: 1;
+        }
+        .gafete-qr img,
+        .gafete-qr canvas {
+            display: block;
+            width: 112px;
+            height: auto;
+            max-width: 100%;
+            image-rendering: pixelated;
+        }
+        .gafete-qr-aviso {
+            margin: 18px 4px;
+            color: #111;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            text-align: center;
+        }
+        .tarjeta-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 0, 0, 0.62);
+            padding: 16px;
+        }
+        .tarjeta-panel[hidden] { display: none !important; }
+        .tarjeta-panel-caja {
+            width: min(420px, 100%);
+            display: grid;
+            gap: 8px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #161616;
+            border: 1px solid #2d6a3a;
+            color: #f4f4f4;
+        }
+        .tarjeta-panel-caja h3 { margin: 0; color: #9dff73; }
+        .tarjeta-panel-caja p { margin: 0; color: #d5e6d8; }
+        .tarjeta-panel-caja label { display: grid; gap: 4px; font-size: 0.82rem; color: #b7cfc0; }
+        .tarjeta-panel-caja input,
+        .tarjeta-panel-caja textarea {
+            background: #111;
+            color: #f4f4f4;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 8px;
+            font: inherit;
+        }
+        .tarjeta-panel-acciones { display: flex; gap: 8px; justify-content: flex-end; }
+        #medico-aviso { min-height: 1.2em; color: #ffd36a; }
+        .gafete-franja {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px 4px;
+            color: #fff;
+            background: transparent;
+        }
+        .gafete-franja img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+        .gafete-franja strong {
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
+            text-align: center;
+        }
+        .gafete-acento {
+            height: 3px;
+            margin: 0 16px 4px;
+            border-radius: 999px;
+        }
+        .gafete-cuerpo {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 4px 12px 8px;
+            text-align: center;
+        }
+        .gafete-foto {
+            width: 116px;
+            height: 116px;
+            margin: 2px auto;
+            border-radius: 14px;
+            object-fit: cover;
+            background: #111;
+            display: block;
+            border: 3px solid #fff;
+            box-sizing: border-box;
+        }
+        .gafete-foto-vacia {
+            display: grid;
+            place-items: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .gafete-nombre {
+            margin: 0;
+            font-size: 0.98rem;
+            line-height: 1.25;
+            letter-spacing: 0;
+            overflow-wrap: anywhere;
+        }
+        .gafete-rol {
+            display: inline-block;
+            margin: 2px auto 4px;
+            padding: 3px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 999px;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .gafete-ficha {
+            display: grid;
+            gap: 0;
+            margin-top: 2px;
+            text-align: left;
+        }
+        .gafete-fila {
+            display: grid;
+            grid-template-columns: 78px minmax(0, 1fr);
+            column-gap: 8px;
+            align-items: start;
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 0.72rem;
+            line-height: 1.3;
+        }
+        .gafete-fila span {
+            color: rgba(255, 255, 255, 0.62);
+            letter-spacing: 0;
+            text-transform: uppercase;
+            line-height: 1.3;
+        }
+        .gafete-fila strong {
+            min-width: 0;
+            color: #fff;
+            font-weight: 650;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+        .gafete-pie {
+            margin: 6px 0 0;
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.72);
+        }
+        .gafete-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gafete-opciones label {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            margin: 0;
+            color: #ddd;
+            font-size: 0.85rem;
+        }
+
+        .gafete-casillas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 8px;
+        }
+
+        .gafete-casillas label {
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            min-height: 32px;
+        }
+        .gafete-opciones input[type="text"],
+        .gafete-opciones input[type="color"] {
+            width: 100%;
+            min-height: 36px;
+            box-sizing: border-box;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 6px 8px;
+        }
+        .gafete-opciones input:disabled {
+            opacity: 1;
+            color: #f2f2f2;
+        }
+        .gafete-botones {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .gafete-panel .gafete-botones .btnmnini {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 42px;
+            margin: 0;
+            padding: 8px 4px;
+            box-sizing: border-box;
+            border: 1px solid #0a9a12;
+            border-radius: 8px;
+            background: #087c0e;
+            color: #f4fff6;
+            font-size: 0.86rem;
+            font-weight: 700;
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        .gafete-panel .gafete-botones #gafete-imprimir {
+            background: #242424;
+            border-color: #666;
+        }
+
+        .gafete-panel .gafete-botones .btnmnini:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .gafete-estado {
+            min-height: 0;
+            color: #ffd36a;
+            font-size: 0.85rem;
+        }
+        .gafete-estado:empty {
+            display: none;
+        }
+        .gafete-cara-titulo {
+            display: none;
+        }
+        @media (max-width: 760px) {
+            .tarjetas-columnas,
+            .tarjetas-trabajo {
+                grid-template-columns: 1fr;
+            }
+            .gafete-casillas {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            html, body {
+                background: #fff !important;
+                height: auto !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            .gafete-giro,
+            .gafete-giro *,
+            .gafete-cara-titulo {
+                visibility: visible !important;
+            }
+            .repdimar-site-chrome,
+            .repdimar-site-chrome .nav-menu,
+            .repdimar-site-chrome .nav-menu a,
+            .nav-menu,
+            .nav-menu a,
+            header,
+            nav,
+            footer,
+            #repdimar-auth-overlay,
+            #repdimar-usuario-root,
+            .repdimar-ayuda-fab-root,
+            .tarjetas-cabecera,
+            .tarjetas-buscar,
+            .tarjetas-aviso,
+            .tarjetas-columnas,
+            .gafete-panel > h3,
+            .gafete-botones,
+            .gafete-opciones,
+            .gafete-estado {
+                display: none !important;
+                visibility: hidden !important;
+            }
+            .gafete-giro,
+            .gafete-giro-inner {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                margin: 0 !important;
+                width: auto !important;
+                height: auto !important;
+                transform: none !important;
+                perspective: none !important;
+                overflow: visible !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .gafete-giro-inner {
+                display: grid !important;
+                grid-template-columns: 260px 260px;
+                grid-template-rows: auto 360px;
+                column-gap: 14px;
+                row-gap: 6px;
+            }
+            .gafete-cara-titulo {
+                display: block !important;
+                margin: 0;
+                color: #111 !important;
+                font-size: 11pt;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+            .gafete-cara-titulo-frente { grid-column: 1; grid-row: 1; }
+            .gafete-cara-titulo-reverso { grid-column: 2; grid-row: 1; }
+            .gafete-hoja,
+            .gafete-reverso {
+                position: relative !important;
+                inset: auto !important;
+                display: flex !important;
+                width: 260px !important;
+                height: 360px !important;
+                transform: none !important;
+                backface-visibility: visible !important;
+                box-shadow: none !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .gafete-hoja { grid-column: 1; grid-row: 2; }
+            .gafete-reverso { grid-column: 2; grid-row: 2; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <center>
+        <table border="0" width="100%" style="max-width:1325px;margin:0 auto;border-collapse:collapse;background-image:url(fondos/fondo-nfc.jpg);background-size:cover;background-position:center;background-repeat:no-repeat;">
+            <tr>
+                <td style="padding: 6px 12px 6px 8px; vertical-align: middle; width: 1%; white-space: nowrap;">
+                    <a href="index.html"><img src="logorep.png" height="68" alt="" style="display:block;"></a>
+                </td>
+                <td style="padding: 6px 16px; vertical-align: middle; color: white; text-align: left;">
+                    <h1>NFC TECHNOLOGY</h1>
+                </td>
+            </tr>
+        </table>
+    </center>
+</header>
+<nav class="nav-menu">
+    <a href="index.html">Inicio</a>
+    <a href="recoleccion.html" id="recoleccion" class="btnmnini">Recolección <br> Clasificación</a>
+    <a href="historial.html">Historial <br> Ingresos</a>
+    <a href="bodega.html" id="bodega" class="btnmnini">Bodega <br> Pesaje</a>
+    <a href="transporte.html" id="transporte" class="btnmnini">Transporte <br> Procesamiento</a>
+    <a href="usuarios.html" id="usuarios" class="btnmnini">Usuarios <br> Operadores</a>
+    <a href="estadisticas.html" id="estadisticas" class="btnmnini">Estadísticas <br> Recaudos</a>
+    <a href="nfc.html" id="nfc" class="btnmnini">NFC</a>
+    <a href="tarjetas.html">Tarjetas</a>
+    <a href="configuracion.html">Configuración</a>
+    <a href="ayuda.html">Ayuda</a>
+</nav>
+<main class="tarjetas-shell">
+    <div class="tarjetas-cabecera">
+        <h2>Tarjetas</h2>
+        <p>Las usadas están asignadas a un operario. Las disponibles quedaron guardadas y se pueden usar de nuevo.</p>
+    </div>
+    <input id="tarjetas-buscar" class="tarjetas-buscar" type="search" placeholder="Número, operario o ID" />
+    <p id="tarjetas-aviso" class="tarjetas-aviso"></p>
+    <div class="tarjetas-trabajo">
+        <section class="gafete-panel" aria-label="Gafete">
+            <h3>Gafete</h3>
+            <div id="gafete-giro" class="gafete-giro">
+                <div class="gafete-giro-inner">
+                    <p class="gafete-cara-titulo gafete-cara-titulo-frente">Frente</p>
+                    <p class="gafete-cara-titulo gafete-cara-titulo-reverso">Reverso</p>
+                    <div id="gafete-hoja" class="gafete-hoja"></div>
+                    <div id="gafete-reverso" class="gafete-reverso"></div>
+                </div>
+            </div>
+            <div class="gafete-botones">
+                <button type="button" class="btnmnini" id="gafete-voltear">Ver reverso</button>
+            </div>
+            <p id="gafete-estado" class="gafete-estado"></p>
+            <form id="gafete-opciones" class="gafete-opciones">
+                <label>Empresa<input id="gafete-empresa" type="text" value="REPDIMAR" disabled /></label>
+                <label>Pie<input id="gafete-pie" type="text" value="Identificación" disabled /></label>
+                <label>Color de la franja<input id="gafete-color" type="color" value="#087c0e" disabled /></label>
+                <div class="gafete-casillas">
+                    <label><input type="checkbox" id="gafete-logo" checked disabled /> Logo</label>
+                    <label><input type="checkbox" id="gafete-foto" checked disabled /> Foto</label>
+                    <label><input type="checkbox" id="gafete-nombre" checked disabled /> Nombre</label>
+                    <label><input type="checkbox" id="gafete-rol" checked disabled /> Rol</label>
+                    <label><input type="checkbox" id="gafete-cedula" checked disabled /> Cédula</label>
+                    <label><input type="checkbox" id="gafete-id" checked disabled /> ID operario</label>
+                    <label><input type="checkbox" id="gafete-sede" checked disabled /> Sede</label>
+                    <label><input type="checkbox" id="gafete-tarjeta" checked disabled /> Número de tarjeta</label>
+                </div>
+                <div class="gafete-botones">
+                    <button type="button" class="btnmnini" id="gafete-editar">Editar</button>
+                    <button type="button" class="btnmnini" id="gafete-guardar" disabled>Guardar</button>
+                    <button type="button" class="btnmnini btn-sec" id="gafete-imprimir">Imprimir</button>
+                </div>
+            </form>
+        </section>
+        <div class="tarjetas-columnas">
+        <section class="tarjetas-col">
+            <h3>Usadas <span id="tarjetas-usadas-n">0</span></h3>
+            <div id="tarjetas-usadas" class="tarjetas-lista"></div>
+        </section>
+        <section class="tarjetas-col">
+            <h3>Disponibles <span id="tarjetas-disponibles-n">0</span></h3>
+            <div id="tarjetas-disponibles" class="tarjetas-lista"></div>
+        </section>
+        </div>
+    </div>
+    <div id="tarjeta-perfil" class="tarjeta-panel" hidden>
+        <div class="tarjeta-panel-caja" role="dialog" aria-labelledby="tarjeta-perfil-titulo">
+            <h3 id="tarjeta-perfil-titulo">Perfil</h3>
+            <div id="tarjeta-perfil-cuerpo"></div>
+            <div class="tarjeta-panel-acciones">
+                <button type="button" class="btnmnini" id="tarjeta-perfil-cerrar">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    <div id="tarjeta-medico" class="tarjeta-panel" hidden>
+        <form class="tarjeta-panel-caja" role="dialog" aria-labelledby="medico-titulo">
+            <h3 id="medico-titulo">Editar gafete</h3>
+            <input id="medico-id" type="hidden" />
+            <label>Tipo de sangre<input id="medico-sangre" maxlength="12" placeholder="O+" /></label>
+            <label>Alergias<input id="medico-alergias" maxlength="120" placeholder="Ninguna" /></label>
+            <label>Contacto de emergencia<input id="medico-contacto" maxlength="80" /></label>
+            <label>Teléfono<input id="medico-telefono" maxlength="30" /></label>
+            <label>Notas<input id="medico-notas" maxlength="180" /></label>
+            <p id="medico-aviso"></p>
+            <div class="tarjeta-panel-acciones">
+                <button type="button" class="btnmnini" id="medico-cerrar">Cerrar</button>
+                <button type="button" class="btnmnini" id="medico-guardar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer style="background-color: #000; color: aliceblue; padding: 15px; text-align: center; margin-top: 10px; border-top: 2px solid #087c0e;">
+    <nav style="margin-bottom: 8px;">
+        <a href="nfc.html" class="btnmnini">Lector NFC</a>
+        <a href="index.html" class="btnmnini">Inicio</a>
+    </nav>
+    <p style="margin: 3px 0; color: #aaa; font-size: 0.8em;">© 2025 REPDIMAR S.A.S - Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>
