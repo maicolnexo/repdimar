@@ -71,6 +71,7 @@ const CHART_COLORS = [
 ];
 
 function actualizarGraficasIndex() {
+  try {
   const ChartCtor = /** @type {any} */ (window).Chart;
   if (!ChartCtor || !cachePanel) return;
 
@@ -230,9 +231,12 @@ function actualizarGraficasIndex() {
       },
     },
   });
+  } catch (e) {
+    console.error("actualizarGraficasIndex:", e);
+  }
 }
 
-  function resumenIngConFiltro(base, valor) {
+function resumenIngConFiltro(base, valor) {
   const v = (valor || "").trim();
   if (!v) return { ...base, filtroActivo: null };
   const filas = filasPorNombreMaterial(base.filasMaterial, v);
@@ -296,13 +300,14 @@ function poblarSelectorMaterial(panel) {
   if (!sel || !panel) return;
   const prev = sel.value;
   const nombres = new Set();
-  panel.mapCat.forEach((n) => {
+  const mapCat = panel.mapCat instanceof Map ? panel.mapCat : new Map();
+  mapCat.forEach((n) => {
     if (n && String(n).trim()) nombres.add(String(n).trim());
   });
-  (panel.resumenBodega.filasBodega || []).forEach((r) => {
+  (panel.resumenBodega?.filasBodega || []).forEach((r) => {
     if (r.material) nombres.add(r.material);
   });
-  (panel.resumenIng.filasMaterial || []).forEach((r) => {
+  (panel.resumenIng?.filasMaterial || []).forEach((r) => {
     if (r.material) nombres.add(r.material);
   });
   const sorted = ordenarMaterialesPorDisponibilidad(nombres, panel);
@@ -930,10 +935,14 @@ async function actualizarPanelAdministracion() {
     filasInventarioBodega = inventarioBodega.filas || [];
   } catch (e) {
     console.error("Panel administración (lectura Firestore):", e);
+    if (!estaRepdimarOnline() && restaurarVistaPreviaIndex()) {
+      marcarSincronizado();
+      return;
+    }
   }
 
   let resumenBodega = construirResumenBodega(
-    snapshotBodega,
+    snapshotBodega || { empty: true, docs: [], size: 0 },
     appMovil,
     mapCat,
     fechaUltimaApp
