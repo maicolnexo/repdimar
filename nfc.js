@@ -102,17 +102,30 @@ function esFalloOpenSerialTipico(e) {
  * Suele ser COM ocupado, driver Virtual COM distinto en otro PC, o baud incorrecto.
  * @returns {{ corto: string; detalle: string }}
  */
+function resaltarAyudaPuenteLector() {
+  const caja = $("nfc-puente-caja");
+  if (caja) {
+    caja.classList.add("nfc-puente-alerta");
+    try {
+      caja.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (_) {
+      /* noop */
+    }
+  }
+  iniciarPuenteLector();
+}
+
 function mensajeErrorAperturaPuertoSerie(e) {
   if (esFalloOpenSerialTipico(e)) {
+    resaltarAyudaPuenteLector();
     return {
       corto:
-        "Error de puerto: el COM no se abrió en este computador.",
+        "Error de puerto COM en este PC. Use el puente local (no necesita COM).",
       detalle:
-        "En otro PC suele faltar el driver Virtual COM o el puerto está ocupado. " +
-        "1) Cierra otras pestañas NFC y apps del lector. 2) Desenchufa/enchufa el USB. " +
-        "3) En Administrador de dispositivos busca un COMx (ACS Virtual COM). " +
-        "4) Si no hay COM, en este PC ejecuta iniciar-lector.bat (puente Windows, no necesita COM). " +
-        "5) Prueba baud 9600 y 115200. Usa Chrome o Edge actualizado.",
+        "Con la página publicada, en CADA computador: 1) Instale Node.js LTS. " +
+        "2) Ejecute iniciar-lector.bat (carpeta con lector-puente.js y lector-puente.ps1) y deje la ventana abierta. " +
+        "3) Enchufe el ACR122U. 4) Abra NFC en Chrome/Edge y acerque la tarjeta. " +
+        "«Conectar lector» por COM solo funciona si ese PC tiene driver Virtual COM; el puente Windows es la opción estable.",
     };
   }
   const msg = String(e?.message ?? "");

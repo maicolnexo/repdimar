@@ -105,59 +105,6 @@
             gap: 8px;
         }
 
-        .nfc-puente-estado {
-            margin: 10px 0 0;
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.78rem;
-            line-height: 1.4;
-        }
-
-        .nfc-puente-estado.is-on {
-            background: rgba(8, 80, 20, 0.45);
-            border: 1px solid #2d8a3c;
-            color: #c8f5d0;
-        }
-
-        .nfc-puente-estado.is-off {
-            background: rgba(80, 40, 10, 0.4);
-            border: 1px solid #a86a20;
-            color: #ffcc80;
-        }
-
-        .nfc-ayuda-otro-pc {
-            margin-top: 12px;
-            padding: 8px 10px;
-            background: #1a221a;
-            border: 1px solid #2d4a32;
-            border-radius: 8px;
-            color: #c5d8c8;
-            font-size: 0.8rem;
-        }
-
-        .nfc-ayuda-otro-pc summary {
-            cursor: pointer;
-            font-weight: 700;
-            color: #b8f5c0;
-        }
-
-        .nfc-ayuda-otro-pc ol {
-            margin: 8px 0 0;
-            padding-left: 18px;
-            line-height: 1.45;
-        }
-
-        .nfc-ayuda-otro-pc a {
-            color: #9fe0b0;
-        }
-
-        .nfc-ayuda-otro-pc code {
-            color: #d8ffe0;
-            background: #111;
-            padding: 1px 5px;
-            border-radius: 4px;
-        }
-
         .nfc-intro {
             font-size: 0.86em;
             color: #aaa;
@@ -662,6 +609,62 @@
             box-shadow: 0 0 8px #fff;
         }
 
+        .nfc-puente-caja {
+            margin: 12px 0 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #3d6a42;
+            background: linear-gradient(180deg, #152218 0%, #0e1410 100%);
+            color: #c8dcc9;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .nfc-puente-caja.nfc-puente-alerta {
+            border-color: #c62828;
+            box-shadow: 0 0 0 1px rgba(198, 40, 40, 0.35);
+        }
+
+        .nfc-puente-estado {
+            margin: 0 0 10px;
+            font-weight: 650;
+        }
+
+        .nfc-puente-estado.is-on { color: #b8f5c0; }
+        .nfc-puente-estado.is-off { color: #ffcc80; }
+
+        .nfc-puente-pasos {
+            margin: 0 0 10px;
+            padding-left: 20px;
+        }
+
+        .nfc-puente-pasos li { margin: 4px 0; }
+
+        .nfc-puente-nota {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #9ab39b;
+        }
+
+        .nfc-puente-descargas-etiq {
+            margin: 0 0 8px;
+            color: #d8ebe0;
+        }
+
+        .nfc-puente-descargas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 12px;
+        }
+
+        .nfc-puente-caja code {
+            color: #9ecfff;
+            background: #111;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
         .nfc-opciones {
             margin-top: 16px;
             color: #9ec9e8;
@@ -747,17 +750,29 @@
                         <p id="nfc-ind-tarjeta-num" hidden></p>
                     </div>
                 </div>
-                <p id="nfc-puente-estado" class="nfc-puente-estado is-off" hidden></p>
-                <details class="nfc-ayuda-otro-pc">
-                    <summary>¿Error de puerto en otro computador?</summary>
-                    <ol>
-                        <li>Instala <strong>Node.js LTS</strong> en ese PC (<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>).</li>
-                        <li>Enchufa el lector ACR122U y espera a que Windows lo detecte.</li>
-                        <li>Ejecuta <code>iniciar-lector.bat</code> en la carpeta del proyecto y <strong>deja la ventana abierta</strong>.</li>
-                        <li>Abre esta página en <strong>Chrome o Edge</strong> (no hace falta puerto COM Virtual).</li>
-                        <li>Si usas «Conectar lector» (COM): instala driver <strong>ACS Virtual COM</strong>, cierra otras apps del lector y prueba baud <strong>9600</strong> o <strong>115200</strong>.</li>
-                    </ol>
-                </details>
+            </div>
+            <div id="nfc-puente-caja" class="nfc-puente-caja">
+                <p id="nfc-puente-estado" class="nfc-puente-estado is-off">
+                    Buscando puente local… La web sola <strong>no puede</strong> abrir el USB del PC.
+                    En este computador debes descargar el kit e iniciar el puente (ventana negra).
+                </p>
+                <p class="nfc-puente-descargas-etiq"><strong>1 · Descarga el kit en este PC</strong> (guarda los 3 en la misma carpeta, por ejemplo el Escritorio):</p>
+                <div class="nfc-puente-descargas">
+                    <a class="btnmnini" href="iniciar-lector.bat" download="iniciar-lector.bat">Descargar iniciar-lector.bat</a>
+                    <a class="btnmnini btn-sec" href="lector-puente.js" download="lector-puente.js">Descargar lector-puente.js</a>
+                    <a class="btnmnini btn-sec" href="lector-puente.ps1" download="lector-puente.ps1">Descargar lector-puente.ps1</a>
+                </div>
+                <ol class="nfc-puente-pasos">
+                    <li>Instala <strong>Node.js LTS</strong> una vez en ese PC (<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>).</li>
+                    <li>En la carpeta de descargas, haz <strong>doble clic</strong> en <code>iniciar-lector.bat</code>.</li>
+                    <li>Si Windows pregunta, elige <strong>Más información → Ejecutar de todas formas</strong>.</li>
+                    <li><em>No cierres</em> la ventana negra mientras uses NFC.</li>
+                    <li>Vuelve a esta pestaña del navegador y acerca la tarjeta (no hace falta «Conectar lector» por COM).</li>
+                </ol>
+                <p class="nfc-puente-nota">
+                    Esto se hace en el PC del lector, no en el servidor. El sitio web solo lee el puente local
+                    <code>http://127.0.0.1:8791</code>.
+                </p>
             </div>
             <div class="nfc-datos" id="nfc-datos">
                 <p class="nfc-datos-etiq">Datos de la tarjeta</p>
