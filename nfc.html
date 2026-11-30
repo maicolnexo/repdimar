@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="auth-portal.css?v=acceso9">
     <script type="module" src="auth-portal.js?v=acceso17"></script>
     <script type="module" src="nav-activa.js?v=usuario112"></script>
-    <script type="module" src="nfc.js?v=bloque8"></script>
+    <script type="module" src="nfc.js?v=bloque9"></script>
     <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
     <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
 
@@ -673,6 +673,10 @@
 
         .nfc-opciones summary { cursor: pointer; font-weight: 600; }
 
+        .nfc-opciones .nfc-puente-caja {
+            margin: 12px 0 14px;
+        }
+
         .nfc-extra {
             margin-top: 18px;
             padding-top: 14px;
@@ -750,29 +754,6 @@
                         <p id="nfc-ind-tarjeta-num" hidden></p>
                     </div>
                 </div>
-            </div>
-            <div id="nfc-puente-caja" class="nfc-puente-caja">
-                <p id="nfc-puente-estado" class="nfc-puente-estado is-off">
-                    Buscando puente local… La web sola <strong>no puede</strong> abrir el USB del PC.
-                    En este computador debes descargar el kit e iniciar el puente (ventana negra).
-                </p>
-                <p class="nfc-puente-descargas-etiq"><strong>1 · Descarga el kit en este PC</strong> (guarda los 3 en la misma carpeta, por ejemplo el Escritorio):</p>
-                <div class="nfc-puente-descargas">
-                    <a class="btnmnini" href="iniciar-lector.bat" download="iniciar-lector.bat">Descargar iniciar-lector.bat</a>
-                    <a class="btnmnini btn-sec" href="lector-puente.js" download="lector-puente.js">Descargar lector-puente.js</a>
-                    <a class="btnmnini btn-sec" href="lector-puente.ps1" download="lector-puente.ps1">Descargar lector-puente.ps1</a>
-                </div>
-                <ol class="nfc-puente-pasos">
-                    <li>Instala <strong>Node.js LTS</strong> una vez en ese PC (<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>).</li>
-                    <li>En la carpeta de descargas, haz <strong>doble clic</strong> en <code>iniciar-lector.bat</code>.</li>
-                    <li>Si Windows pregunta, elige <strong>Más información → Ejecutar de todas formas</strong>.</li>
-                    <li><em>No cierres</em> la ventana negra mientras uses NFC.</li>
-                    <li>Vuelve a esta pestaña del navegador y acerca la tarjeta (no hace falta «Conectar lector» por COM).</li>
-                </ol>
-                <p class="nfc-puente-nota">
-                    Esto se hace en el PC del lector, no en el servidor. El sitio web solo lee el puente local
-                    <code>http://127.0.0.1:8791</code>.
-                </p>
             </div>
             <div class="nfc-datos" id="nfc-datos">
                 <p class="nfc-datos-etiq">Datos de la tarjeta</p>
@@ -912,8 +893,31 @@
                 aria-label="Número de la tarjeta"
             />
 
-            <details class="nfc-opciones">
+            <details class="nfc-opciones" id="nfc-opciones-adicionales">
                 <summary>Opciones adicionales</summary>
+                <div id="nfc-puente-caja" class="nfc-puente-caja">
+                    <p id="nfc-puente-estado" class="nfc-puente-estado is-off">
+                        Buscando puente local… La web sola <strong>no puede</strong> abrir el USB del PC.
+                        En este computador debes descargar el kit e iniciar el puente (ventana negra).
+                    </p>
+                    <p class="nfc-puente-descargas-etiq"><strong>Guía y descargas del lector</strong> (guarda los 3 archivos en la misma carpeta):</p>
+                    <div class="nfc-puente-descargas">
+                        <a class="btnmnini" href="iniciar-lector.bat" download="iniciar-lector.bat">Descargar iniciar-lector.bat</a>
+                        <a class="btnmnini btn-sec" href="lector-puente.js" download="lector-puente.js">Descargar lector-puente.js</a>
+                        <a class="btnmnini btn-sec" href="lector-puente.ps1" download="lector-puente.ps1">Descargar lector-puente.ps1</a>
+                    </div>
+                    <ol class="nfc-puente-pasos">
+                        <li>Instala <strong>Node.js LTS</strong> una vez en ese PC (<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>).</li>
+                        <li>En la carpeta de descargas, haz <strong>doble clic</strong> en <code>iniciar-lector.bat</code>.</li>
+                        <li>Si Windows pregunta, elige <strong>Más información → Ejecutar de todas formas</strong>.</li>
+                        <li><em>No cierres</em> la ventana negra mientras uses NFC.</li>
+                        <li>Vuelve a esta pestaña y acerca la tarjeta (no hace falta «Conectar lector» por COM).</li>
+                    </ol>
+                    <p class="nfc-puente-nota">
+                        Esto se hace en el PC del lector, no en el servidor. El sitio web solo lee el puente local
+                        <code>http://127.0.0.1:8791</code>.
+                    </p>
+                </div>
                 <div class="nfc-botones">
                     <button type="button" class="btnmnini" id="nfc-btn-serial-conectar">Conectar lector</button>
                     <button type="button" class="btnmnini btn-sec" id="nfc-btn-serial-desconectar" disabled>Desconectar</button>

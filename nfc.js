@@ -103,6 +103,10 @@ function esFalloOpenSerialTipico(e) {
  * @returns {{ corto: string; detalle: string }}
  */
 function resaltarAyudaPuenteLector() {
+  const detalles = $("nfc-opciones-adicionales");
+  if (detalles instanceof HTMLDetailsElement) {
+    detalles.open = true;
+  }
   const caja = $("nfc-puente-caja");
   if (caja) {
     caja.classList.add("nfc-puente-alerta");
