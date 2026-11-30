@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="auth-portal.css?v=acceso9">
     <script type="module" src="auth-portal.js?v=acceso17"></script>
     <script type="module" src="nav-activa.js?v=usuario112"></script>
-    <script type="module" src="nfc.js?v=bloque7"></script>
+    <script type="module" src="nfc.js?v=bloque8"></script>
     <!-- Para cargar datos iniciales, descomenta la siguiente línea y ejecuta cargarDatosIniciales() en la consola -->
     <!-- <script type="module" src="cargar-datos-inicial.js"></script> -->
 
@@ -103,6 +103,59 @@
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+        }
+
+        .nfc-puente-estado {
+            margin: 10px 0 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .nfc-puente-estado.is-on {
+            background: rgba(8, 80, 20, 0.45);
+            border: 1px solid #2d8a3c;
+            color: #c8f5d0;
+        }
+
+        .nfc-puente-estado.is-off {
+            background: rgba(80, 40, 10, 0.4);
+            border: 1px solid #a86a20;
+            color: #ffcc80;
+        }
+
+        .nfc-ayuda-otro-pc {
+            margin-top: 12px;
+            padding: 8px 10px;
+            background: #1a221a;
+            border: 1px solid #2d4a32;
+            border-radius: 8px;
+            color: #c5d8c8;
+            font-size: 0.8rem;
+        }
+
+        .nfc-ayuda-otro-pc summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #b8f5c0;
+        }
+
+        .nfc-ayuda-otro-pc ol {
+            margin: 8px 0 0;
+            padding-left: 18px;
+            line-height: 1.45;
+        }
+
+        .nfc-ayuda-otro-pc a {
+            color: #9fe0b0;
+        }
+
+        .nfc-ayuda-otro-pc code {
+            color: #d8ffe0;
+            background: #111;
+            padding: 1px 5px;
+            border-radius: 4px;
         }
 
         .nfc-intro {
@@ -694,6 +747,17 @@
                         <p id="nfc-ind-tarjeta-num" hidden></p>
                     </div>
                 </div>
+                <p id="nfc-puente-estado" class="nfc-puente-estado is-off" hidden></p>
+                <details class="nfc-ayuda-otro-pc">
+                    <summary>¿Error de puerto en otro computador?</summary>
+                    <ol>
+                        <li>Instala <strong>Node.js LTS</strong> en ese PC (<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>).</li>
+                        <li>Enchufa el lector ACR122U y espera a que Windows lo detecte.</li>
+                        <li>Ejecuta <code>iniciar-lector.bat</code> en la carpeta del proyecto y <strong>deja la ventana abierta</strong>.</li>
+                        <li>Abre esta página en <strong>Chrome o Edge</strong> (no hace falta puerto COM Virtual).</li>
+                        <li>Si usas «Conectar lector» (COM): instala driver <strong>ACS Virtual COM</strong>, cierra otras apps del lector y prueba baud <strong>9600</strong> o <strong>115200</strong>.</li>
+                    </ol>
+                </details>
             </div>
             <div class="nfc-datos" id="nfc-datos">
                 <p class="nfc-datos-etiq">Datos de la tarjeta</p>

@@ -99,16 +99,20 @@ function esFalloOpenSerialTipico(e) {
 
 /**
  * Fallos típicos de `SerialPort.open()` en Chrome/Edge (mensaje en inglés: «Failed to open serial port»).
- * Suele ser COM ocupado por otra app, driver Virtual COM inestable o baud incorrecto.
+ * Suele ser COM ocupado, driver Virtual COM distinto en otro PC, o baud incorrecto.
  * @returns {{ corto: string; detalle: string }}
  */
 function mensajeErrorAperturaPuertoSerie(e) {
   if (esFalloOpenSerialTipico(e)) {
     return {
       corto:
-        "El COM no se abrió (otra app lo usa, USB inestable o baud incorrecto).",
+        "Error de puerto: el COM no se abrió en este computador.",
       detalle:
-        "Cierra programas que usen ese COM y otras pestañas con NFC; pulsa «Desconectar»; desenchufa el lector; prueba 9600 y 115200; cierra Chrome si sigue igual.",
+        "En otro PC suele faltar el driver Virtual COM o el puerto está ocupado. " +
+        "1) Cierra otras pestañas NFC y apps del lector. 2) Desenchufa/enchufa el USB. " +
+        "3) En Administrador de dispositivos busca un COMx (ACS Virtual COM). " +
+        "4) Si no hay COM, en este PC ejecuta iniciar-lector.bat (puente Windows, no necesita COM). " +
+        "5) Prueba baud 9600 y 115200. Usa Chrome o Edge actualizado.",
     };
   }
   const msg = String(e?.message ?? "");
@@ -116,15 +120,50 @@ function mensajeErrorAperturaPuertoSerie(e) {
   return { corto: "Error al abrir el puerto serie.", detalle: "" };
 }
 
-/** Tras ~400 ms reintenta `open`: a veces recupera USB/driver inestable (no sustituye cerrar la app que bloquea el COM). */
+/**
+ * Abre el puerto: reintento corto y, si falla, prueba otras velocidades típicas ACS.
+ * @param {SerialPort} port
+ * @param {number} baudRate
+ */
 async function abrirPuertoSerialIntentar(port, baudRate) {
-  try {
-    await port.open({ baudRate });
-  } catch (e) {
-    if (!esFalloOpenSerialTipico(e)) throw e;
-    await new Promise((r) => setTimeout(r, 400));
-    await port.open({ baudRate });
+  const preferido = Number(baudRate) || 9600;
+  const candidatos = [
+    preferido,
+    9600,
+    115200,
+    19200,
+    38400,
+    57600,
+  ].filter((v, i, arr) => Number.isFinite(v) && arr.indexOf(v) === i);
+
+  let ultimoError = null;
+  for (let i = 0; i < candidatos.length; i++) {
+    const baud = candidatos[i];
+    try {
+      await port.open({ baudRate: baud });
+      const sel = $("nfc-serial-baud");
+      if (sel && String(sel.value) !== String(baud)) {
+        sel.value = String(baud);
+      }
+      if (i > 0) {
+        mensajeEstado(
+          `Puerto abierto a ${baud} baudios (autoajuste).`,
+          "ok"
+        );
+      }
+      return baud;
+    } catch (e) {
+      ultimoError = e;
+      if (!esFalloOpenSerialTipico(e)) throw e;
+      try {
+        await port.close();
+      } catch (_) {
+        /* puede no estar abierto */
+      }
+      await new Promise((r) => setTimeout(r, i === 0 ? 450 : 250));
+    }
   }
+  throw ultimoError || new Error("Failed to open serial port");
 }
 
 /** Si ya hay contexto seguro, SecurityError suele ser bloqueo USB del navegador o el driver CCID de Windows. */
@@ -3138,6 +3177,9 @@ let puenteLectorTimer = null;
 let puenteUidMostrado = "";
 let puenteFirma = "";
 
+let puenteLectorVisto = false;
+let puenteAvisoOfflineHecho = false;
+
 function iniciarPuenteLector() {
   if (puenteLectorTimer != null) return;
   const tick = async () => {
@@ -3151,6 +3193,17 @@ function iniciarPuenteLector() {
       clearTimeout(espera);
       if (!res.ok) return;
       const data = await res.json();
+      puenteLectorVisto = true;
+      puenteAvisoOfflineHecho = false;
+      const elPuente = $("nfc-puente-estado");
+      if (elPuente) {
+        elPuente.hidden = false;
+        elPuente.textContent = data?.lector
+          ? "Puente local activo · lector detectado por Windows."
+          : "Puente local activo · acerca la tarjeta al ACR122U.";
+        elPuente.classList.add("is-on");
+        elPuente.classList.remove("is-off");
+      }
       if (!data?.lector) return;
       if (!serialPortActivo && !usbDeviceActivo) {
         pintarLector(true, data.uid ? "Tarjeta en el lector." : "Acerca la tarjeta.");
@@ -3180,7 +3233,19 @@ function iniciarPuenteLector() {
       } else {
         aplicarUidDesdeLector(uid, "pcsc");
       }
-    } catch (_) {}
+    } catch (_) {
+      const elPuente = $("nfc-puente-estado");
+      if (elPuente && !serialPortActivo && !usbDeviceActivo) {
+        elPuente.hidden = false;
+        elPuente.classList.add("is-off");
+        elPuente.classList.remove("is-on");
+        elPuente.textContent =
+          "Puente local apagado. En este PC ejecuta iniciar-lector.bat (requiere Node.js) y deja la ventana abierta.";
+        if (!puenteAvisoOfflineHecho && !puenteLectorVisto) {
+          puenteAvisoOfflineHecho = true;
+        }
+      }
+    }
   };
   void tick();
   puenteLectorTimer = setInterval(() => void tick(), 700);
