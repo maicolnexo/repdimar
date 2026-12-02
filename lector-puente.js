@@ -92,25 +92,45 @@ function enviarAccion(accion, campos) {
   });
 }
 
-function responder(res, codigo, obj) {
+function origenPermitido(origen) {
+  if (!origen) return "";
+  try {
+    const u = new URL(origen);
+    const h = u.hostname.toLowerCase();
+    if (h === "localhost" || h === "127.0.0.1") return origen;
+    if (h.endsWith(".web.app") || h.endsWith(".firebaseapp.com")) return origen;
+    if (h.endsWith(".github.io")) return origen;
+    if (u.protocol === "https:") return origen;
+  } catch (_) {
+    return "";
+  }
+  return "";
+}
+
+function cabecerasCors(req) {
+  const allow = origenPermitido(req.headers.origin || "") || "http://127.0.0.1";
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Private-Network": "true",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store",
+    Vary: "Origin",
+  };
+}
+
+function responder(res, req, codigo, obj) {
   const cuerpo = JSON.stringify(obj);
   res.writeHead(codigo, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Private-Network": "true",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "*",
-    "Cache-Control": "no-store",
+    ...cabecerasCors(req),
   });
   res.end(cuerpo);
 }
 
 const server = http.createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Private-Network", "true");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "*");
-  res.setHeader("Cache-Control", "no-store");
+  const cors = cabecerasCors(req);
+  for (const [k, v] of Object.entries(cors)) res.setHeader(k, v);
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     res.end();
@@ -122,13 +142,16 @@ const server = http.createServer(async (req, res) => {
       const cuerpo = ruta === "/guardar" ? await leerCuerpo(req) : {};
       const accion = ruta === "/formatear" ? "formatear" : "guardar";
       const msg = await enviarAccion(accion, cuerpo);
-      responder(res, msg.ok ? 200 : 400, msg);
+      responder(res, req, msg.ok ? 200 : 400, msg);
     } catch (e) {
-      responder(res, 500, { ok: false, mensaje: e.message || String(e) });
+      responder(res, req, 500, { ok: false, mensaje: e.message || String(e) });
     }
     return;
   }
-  res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+  res.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8",
+    ...cors,
+  });
   res.end(ultimo);
 });
 

@@ -1,4 +1,13 @@
 (function () {
+  try {
+    if (!document.querySelector('script[data-repdimar-seguridad]')) {
+      var s = document.createElement("script");
+      s.src = "repdimar-seguridad.js?v=seg1";
+      s.async = false;
+      s.setAttribute("data-repdimar-seguridad", "1");
+      (document.head || document.documentElement).appendChild(s);
+    }
+  } catch (e) {}
   var actual = "index.html";
   try {
     actual = (location.pathname.split("/").filter(Boolean).pop() || "index.html").toLowerCase();

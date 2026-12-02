@@ -41,7 +41,6 @@ import {
   onAuthStateChanged,
   reauthenticateWithCredential,
   setPersistence,
-  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -69,10 +68,14 @@ export const STORAGE_BUCKET_ID = firebaseConfig.storageBucket;
 const auth = getAuth(app);
 
 void setPersistence(auth, browserLocalPersistence).catch((err) => {
-  console.warn("Firebase Auth: persistencia local no disponible", err);
+  try {
+    if (localStorage.getItem("repdimar-debug") === "1") {
+      console.warn("Firebase Auth: persistencia local no disponible", err);
+    }
+  } catch (_) {
+    /* sin storage */
+  }
 });
-
-console.log("✓ Firebase inicializado correctamente");
 
 /** En Online lee el servidor. Si la red falla, usa la copia local de esta sesión. */
 async function leerActualizado(desdeServidor, desdeCache, args) {
@@ -206,7 +209,6 @@ export {
   GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
-  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,

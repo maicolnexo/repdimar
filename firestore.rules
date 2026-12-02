@@ -1,0 +1,22 @@
+rules_version = '2';
+/**
+ * REPDIMAR — reglas Firestore
+ * Desplegar: firebase deploy --only firestore:rules
+ *
+ * Política: sin sesión = sin datos (bloquea scrapers / API key robada sin Auth).
+ * Con sesión Firebase Auth: lectura/escritura permitida (la web y la app lo usan así).
+ * Afinar por rol (custom claims) es el siguiente nivel.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    // Todo el árbol (incluye subcolecciones y collectionGroup)
+    match /{document=**} {
+      allow read, write: if autenticado();
+    }
+  }
+}
